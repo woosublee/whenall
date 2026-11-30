@@ -155,6 +155,14 @@ table.grid.heat td.picked::before{box-shadow:inset 0 0 0 2px var(--g900)}
 .toast{position:fixed;left:50%;bottom:calc(130px + env(safe-area-inset-bottom));transform:translate(-50%,8px);z-index:20;width:max-content;max-width:calc(100% - 40px);background:rgba(25,31,40,.92);color:#fff;border-radius:14px;padding:12px 18px;font-weight:500;font-size:15px;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;text-align:center}
 .toast small{display:block;font-size:13px;color:var(--g300);margin-top:2px}
 .toast.show{opacity:1;transform:translate(-50%,0)}
+.atoast{position:fixed;left:50%;bottom:calc(130px + env(safe-area-inset-bottom));transform:translate(-50%,8px);z-index:21;width:max-content;max-width:calc(100% - 32px);background:rgba(25,31,40,.94);color:#fff;border-radius:18px;padding:14px 14px 12px;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s}
+.atoast.show{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+.at-msg{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:600;padding:0 4px 10px}
+.at-msg svg{flex:none}
+.at-btns{display:flex;gap:6px}
+.at-btns button{flex:1;border:0;border-radius:10px;background:rgba(255,255,255,.14);color:#fff;font-size:14px;font-weight:600;height:38px;padding:0 14px;white-space:nowrap;transition:background .15s}
+.at-btns button:hover{background:rgba(255,255,255,.22)}
+.at-btns button.done{background:#3182F6}
 .toast.low{bottom:calc(100px + env(safe-area-inset-bottom))}
 
 /* 바텀시트 */
@@ -195,13 +203,17 @@ dialog::backdrop{background:rgba(0,0,0,.4)}
   #board .cta #name-box{margin-bottom:12px}
   table.grid td{width:72px;min-width:72px;height:28px}
   table.grid tr.hour td{height:32px}
-  .toast,.toast.low{bottom:48px}
+  .toast,.toast.low,.atoast{bottom:48px}
 }
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div class="atoast" id="save-toast" role="status" aria-live="polite">
+  <div class="at-msg"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="10" fill="#3182F6"/><path d="M5.8 10.3l2.7 2.7 5.7-5.9" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span id="at-text">저장했어요</span></div>
+  <div class="at-btns"><button id="at-share">공유 링크 복사</button><button id="at-edit">내 수정 링크 복사</button></div>
+</div>
 <div class="app">
 <div class="mock-bar hidden" id="mock-bar">테스트 모드예요. 이 브라우저에만 저장돼요</div>
 <header class="nav">
@@ -592,8 +604,7 @@ const CONFIG = {
       const r = await store.listResponses(M.id); R = r;
       if (!M.organizer) M.organizer = name;
       renderAll();
-      if (firstSave) openSheet('edit');
-      else flash('저장했어요', '같은 링크에서 바로 보여요', 'ok');
+      saveToast();
     } catch (e) {
       console.error(e);
       flash('저장하지 못했어요', '인터넷 연결을 확인하고 다시 눌러 주세요', 'err');
@@ -635,6 +646,27 @@ const CONFIG = {
     requestAnimationFrame(() => { const i = $('link-url'); i.setSelectionRange(0, 0); i.scrollLeft = 0; });
   }
   $('btn-copy-edit').onclick = () => copy(editUrl(), $('btn-copy-edit'));
+
+  // 저장 알림: 체크 + 공유 링크 복사 + 내 수정 링크 복사(누를 수 있게 6초, 누르면 조금 더)
+  let atTimer = 0;
+  function saveToast(ms = 6000) {
+    const el = $('save-toast');
+    $('at-text').textContent = '저장했어요';
+    ['at-share','at-edit'].forEach(id => $(id).classList.remove('done'));
+    $('at-share').textContent = '공유 링크 복사'; $('at-edit').textContent = '내 수정 링크 복사';
+    $('at-edit').classList.toggle('hidden', !editUrl());
+    el.classList.add('show');
+    clearTimeout(atTimer); atTimer = setTimeout(() => el.classList.remove('show'), ms);
+  }
+  async function atCopy(btn, text, msg) {
+    try { await navigator.clipboard.writeText(text); }
+    catch { const t = document.createElement('textarea'); t.value = text; document.body.appendChild(t); t.select(); document.execCommand('copy'); t.remove(); }
+    btn.textContent = '복사했어요'; btn.classList.add('done');
+    if (msg) $('at-text').textContent = msg;
+    clearTimeout(atTimer); atTimer = setTimeout(() => $('save-toast').classList.remove('show'), 3500);
+  }
+  $('at-share').onclick = () => atCopy($('at-share'), shareUrl(), '공유 링크를 복사했어요');
+  $('at-edit').onclick = () => atCopy($('at-edit'), editUrl(), '나만 쓰는 링크예요. 다른 사람에게 보내지 마세요');
   $('btn-edit-link').onclick = () => openSheet('edit');
   $('btn-copy').onclick = () => copy($('link-url').value, $('btn-copy'));
   $('btn-share').onclick = () => openSheet();
