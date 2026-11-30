@@ -567,28 +567,33 @@ const CONFIG = {
   document.addEventListener('visibilitychange', () => { if (!document.hidden) refresh(); });
 
   // ---------- 칠하기 ----------
-  let painting = false, paintVal = 1, lastIdx = -1;
+  // 시작 칸에서 지금 칸까지 사각형을 통째로 칠함(빠르게 끌어도 빈칸이 생기지 않게)
+  let painting = false, paintVal = 1, anchor = -1, lastIdx = -1, base = null;
   const gm = $('grid-mine');
-  const cellIdx = el => (el && el.dataset && el.dataset.i !== undefined) ? +el.dataset.i : -1;
+  const cellIdx = el => { const td = el && el.closest && el.closest('td[data-i]'); return td && gm.contains(td) ? +td.dataset.i : -1; };
   gm.addEventListener('pointerdown', ev => {
     const i = cellIdx(ev.target); if (i < 0) return;
     ev.preventDefault();
-    painting = true; paintVal = mine[i] ? 0 : 1; lastIdx = -1;
-    setCell(i);
+    painting = true; paintVal = mine[i] ? 0 : 1; anchor = i; lastIdx = -1; base = mine.slice();
+    paintTo(i);
   });
   window.addEventListener('pointermove', ev => {
     if (!painting) return;
-    const el = document.elementFromPoint(ev.clientX, ev.clientY);
-    if (!el || !gm.contains(el)) return;
-    setCell(cellIdx(el));
+    paintTo(cellIdx(document.elementFromPoint(ev.clientX, ev.clientY)));
   });
-  const stop = () => { if (painting) { painting = false; renderAll(); } };
+  const stop = () => { if (painting) { painting = false; base = null; renderAll(); } };
   window.addEventListener('pointerup', stop);
   window.addEventListener('pointercancel', stop);
-  function setCell(i) {
+  function paintTo(i) {
     if (i < 0 || i === lastIdx) return;
-    lastIdx = i; mine[i] = paintVal;
-    gm.querySelector(`td[data-i="${i}"]`).classList.toggle('on', !!paintVal);
+    lastIdx = i;
+    const d0 = Math.min(Math.floor(anchor / K), Math.floor(i / K)), d1 = Math.max(Math.floor(anchor / K), Math.floor(i / K));
+    const k0 = Math.min(anchor % K, i % K), k1 = Math.max(anchor % K, i % K);
+    for (let j = 0; j < N; j++) {
+      const d = Math.floor(j / K), k = j % K;
+      const v = (d >= d0 && d <= d1 && k >= k0 && k <= k1) ? paintVal : base[j];
+      if (mine[j] !== v) { mine[j] = v; gm.querySelector(`td[data-i="${j}"]`).classList.toggle('on', !!v); }
+    }
   }
   function paintMine() { gm.querySelectorAll('td').forEach(td => td.classList.toggle('on', !!mine[+td.dataset.i])); }
 
