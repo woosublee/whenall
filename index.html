@@ -166,6 +166,7 @@ dialog::backdrop{background:rgba(0,0,0,.4)}
 .sheet p{margin:8px 0 20px;color:var(--g600);font-size:15px;word-break:keep-all}
 .sheet input{width:100%;height:52px;padding:0 16px;border:0;border-radius:14px;background:var(--g100);font-size:14px;color:var(--g700);outline:none;margin-bottom:12px}
 .copy-btn.done{background:var(--g900)}
+.sheet-sub{display:block;margin:14px auto 0;font-size:14px;text-decoration:underline;text-underline-offset:3px}
 .sheet-x{position:absolute;top:18px;right:14px;width:40px;height:40px;border:0;border-radius:12px;background:none;color:var(--g500);display:grid;place-items:center}
 .sheet-x:hover{background:var(--g100);color:var(--g900)}
 
@@ -259,6 +260,7 @@ dialog::backdrop{background:rgba(0,0,0,.4)}
       <div class="key"><span><i style="background:var(--b500)"></i>내가 되는 시간</span><span><i style="background:var(--b100)"></i>다른 사람이 되는 시간</span></div>
       <div class="tip" id="tip-me">되는 시간을 쭉 그어 주세요. 칠한 곳에서 시작해 그으면 지워져요.</div>
       <div class="tools">
+        <button class="text-btn hidden" id="btn-edit-link">내 수정 링크</button>
         <button class="text-btn" id="btn-clear">모두 지우기</button>
         <button class="text-btn hidden" id="btn-delete">내 응답 삭제</button>
       </div>
@@ -286,6 +288,7 @@ dialog::backdrop{background:rgba(0,0,0,.4)}
     <p id="sheet-desc">여러 명에게 한 번에 보내도 돼요. 각자 칠하고 저장하면 이 링크에 결과가 모여요.</p>
     <input id="link-url" readonly autofocus aria-label="공유 링크">
     <button class="btn copy-btn" id="btn-copy">링크 복사</button>
+    <button class="text-btn sheet-sub hidden" id="btn-copy-edit">다른 기기에서 고치려면 내 수정 링크도 복사해 두세요</button>
   </div>
 </dialog>
 
@@ -589,7 +592,7 @@ const CONFIG = {
       const r = await store.listResponses(M.id); R = r;
       if (!M.organizer) M.organizer = name;
       renderAll();
-      if (firstSave && me.organizer) openSheet();
+      if (firstSave) openSheet(me.organizer ? 'share' : 'edit');
       else flash('저장했어요', '같은 링크에서 바로 보여요', 'ok');
     } catch (e) {
       console.error(e);
@@ -612,7 +615,25 @@ const CONFIG = {
   };
 
   // ---------- 공유 ----------
-  function openSheet() { $('link-url').value = shareUrl(); $('sheet').showModal(); copy(shareUrl(), $('btn-copy')); }
+  // 내 응답 수정 링크: 다른 기기나 브라우저에서도 내 응답을 고칠 수 있게(본인 전용)
+  function editUrl() {
+    const me = getMe(M.id);
+    if (!me.name || !me.token) return '';
+    return shareUrl() + '#claim=' + b64u(new TextEncoder().encode(JSON.stringify({ name: me.name, token: me.token })));
+  }
+  function openSheet(kind) {
+    const edit = kind === 'edit', url = edit ? editUrl() : shareUrl();
+    if (!url) return;
+    $('sheet-title').textContent = edit ? '내 응답 수정 링크' : '참여할 사람에게 링크를 보내 주세요';
+    $('sheet-desc').textContent = edit
+      ? '다른 기기나 브라우저에서 고치려면 이 링크로 열어 주세요. 나만 쓰는 링크라 다른 사람에게 보내면 안 돼요.'
+      : '여러 명에게 한 번에 보내도 돼요. 각자 칠하고 저장하면 이 링크에 결과가 모여요.';
+    $('link-url').value = url;
+    $('btn-copy-edit').classList.toggle('hidden', edit || !editUrl());
+    $('sheet').showModal(); copy(url, $('btn-copy'));
+  }
+  $('btn-copy-edit').onclick = () => copy(editUrl(), $('btn-copy-edit'));
+  $('btn-edit-link').onclick = () => openSheet('edit');
   $('btn-copy').onclick = () => copy($('link-url').value, $('btn-copy'));
   $('btn-share').onclick = () => openSheet();
   async function copy(text, btn) {
@@ -665,7 +686,9 @@ const CONFIG = {
     // 저장하기는 실제로 바뀐 칸이 있을 때만
     if (!saving) $('btn-save').disabled = !(dirty && mine.some(Boolean));
     const me = getMe(M.id);
-    $('btn-delete').classList.toggle('hidden', !(me.name && R.some(x => x.name === me.name)));
+    const mineSaved = !!(me.name && R.some(x => x.name === me.name));
+    $('btn-delete').classList.toggle('hidden', !mineSaved);
+    $('btn-edit-link').classList.toggle('hidden', !mineSaved);
     $('tip-me').classList.toggle('hidden', !!savedBits);
   }
 
