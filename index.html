@@ -187,6 +187,7 @@ dialog::backdrop{background:rgba(0,0,0,.4)}
   #best-wrap .best{margin-top:28px}
   #board .cta{grid-area:cta;position:sticky;top:24px;align-self:start;left:auto;bottom:auto;transform:none;width:auto;max-width:none;background:none;padding:16px 20px 0;border-radius:0}
   #board .status{text-align:left}
+  #board .cta #name-box{margin-bottom:12px}
   table.grid td{width:72px;min-width:72px;height:28px}
   table.grid tr.hour td{height:32px}
   .toast,.toast.low{bottom:48px}
@@ -246,8 +247,10 @@ dialog::backdrop{background:rgba(0,0,0,.4)}
     </div>
 
     <div id="pane-me">
-      <div class="name"><label for="my-name">이름</label><input id="my-name" placeholder="다른 사람이 알아볼 수 있게" maxlength="20" autocomplete="off"></div>
-      <p class="note hidden" id="name-note"></p>
+      <div id="name-box">
+        <div class="name"><label for="my-name">이름</label><input id="my-name" placeholder="다른 사람이 알아볼 수 있게" maxlength="20" autocomplete="off"></div>
+        <p class="note hidden" id="name-note"></p>
+      </div>
       <div class="scroller"><table class="grid edit" id="grid-mine"></table></div>
       <div class="key"><span><i style="background:var(--b500)"></i>내가 되는 시간</span><span><i style="background:var(--b100)"></i>다른 사람이 되는 시간</span></div>
       <div class="tip" id="tip-me">되는 시간을 쭉 그어 주세요. 칠한 곳에서 시작해 그으면 지워져요.</div>
@@ -264,7 +267,7 @@ dialog::backdrop{background:rgba(0,0,0,.4)}
     </div>
   </div>
 
-  <div class="cta">
+  <div class="cta" id="board-cta">
     <div class="status" id="dock-msg"></div>
     <div class="row"><button class="btn sub" id="btn-share">링크 공유</button><button class="btn" id="btn-save">저장하기</button></div>
   </div>
@@ -644,6 +647,16 @@ const CONFIG = {
     $('btn-delete').classList.toggle('hidden', !(me.name && R.some(x => x.name === me.name)));
     $('tip-me').classList.toggle('hidden', !!savedBits);
   }
+
+  // ---------- PC에서는 이름 칸을 저장 버튼 위로 ----------
+  const pcMq = matchMedia('(min-width:960px)');
+  function placeName() {
+    const box = $('name-box');
+    if (pcMq.matches) $('board-cta').insertBefore(box, $('board-cta').firstChild);
+    else $('pane-me').insertBefore(box, $('pane-me').firstChild);
+  }
+  pcMq.addEventListener('change', placeName);
+  placeName();
 
   // ---------- 탭 ----------
   function setMode(m) {
