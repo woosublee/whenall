@@ -1,0 +1,825 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>WhenAll</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+:root{
+  --paper:#F4F6F3;
+  --surface:#FFFFFF;
+  --ink:#16223A;
+  --ink-2:#4A5568;
+  --muted:#8A93A3;
+  --line:#E2E6EC;
+  --line-soft:#EEF1F4;
+  --mine:#2F5BEA;
+  --mine-deep:#2249C9;
+  --mine-wash:#E8EEFF;
+  --teal:15,143,107;          /* 겹침 정도 */
+  --marker:#FFE066;           /* 모두 가능 */
+  --marker-deep:#F2C200;
+  --warn:#D9480F;
+  --radius-lg:20px;
+  --radius:12px;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);
+  font-family:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo",sans-serif;
+  font-size:16px;line-height:1.55;letter-spacing:-.01em;-webkit-font-smoothing:antialiased}
+button,input,select{font:inherit;color:inherit;letter-spacing:inherit}
+:focus-visible{outline:3px solid var(--mine);outline-offset:2px;border-radius:6px}
+.hidden{display:none!important}
+
+/* 상단 */
+.top{max-width:1120px;margin:0 auto;padding:22px 24px;display:flex;justify-content:space-between;align-items:center}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:15px}
+.brand i{width:22px;height:22px;border-radius:6px;background:var(--ink);position:relative;display:inline-block}
+.brand i::after{content:"";position:absolute;left:5px;right:5px;bottom:5px;height:5px;border-radius:2px;background:var(--marker)}
+.text-btn{background:none;border:0;padding:6px 2px;color:var(--ink-2);font-weight:600;cursor:pointer;font-size:15px}
+.text-btn:hover{color:var(--ink)}
+
+main{max-width:1120px;margin:0 auto;padding:8px 24px 140px}
+
+/* 히어로 */
+.hero{padding:28px 0 36px}
+.hero h1{font-size:clamp(34px,6vw,56px);line-height:1.12;letter-spacing:-.035em;font-weight:800;margin:0;word-break:keep-all}
+.hero p{margin:14px 0 0;font-size:18px;color:var(--ink-2);word-break:keep-all;max-width:40em}
+
+/* 설정 */
+.setup{background:var(--surface);border-radius:var(--radius-lg);padding:36px;display:grid;gap:30px}
+.title-input{width:100%;border:0;border-bottom:2px solid var(--line);background:none;padding:6px 0 12px;
+  font-size:clamp(22px,3.4vw,30px);font-weight:700;letter-spacing:-.025em;outline:none;border-radius:0}
+.title-input:focus{border-color:var(--ink)}
+.title-input::placeholder{color:#C3C9D3}
+.fields{display:grid;grid-template-columns:1.4fr 1fr;gap:30px}
+.field>span{display:block;font-size:14px;font-weight:600;color:var(--ink-2);margin-bottom:10px}
+.pair{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.pair em{font-style:normal;color:var(--muted)}
+.ctl{height:52px;padding:0 14px;border:1.5px solid var(--line);border-radius:var(--radius);background:var(--surface);font-size:17px;font-weight:600;min-width:0}
+.ctl:focus{border-color:var(--ink);outline:none}
+select.ctl{-webkit-appearance:none;appearance:none;padding-right:40px;background:var(--surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%236B7689' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 14px center;cursor:pointer}
+.seg{display:inline-flex;background:var(--line-soft);border-radius:var(--radius);padding:4px;gap:4px}
+.seg button{border:0;background:none;height:44px;padding:0 18px;border-radius:9px;font-weight:600;color:var(--ink-2);cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--surface);color:var(--ink);box-shadow:0 1px 3px rgba(22,34,58,.12)}
+.toggle{display:inline-flex;align-items:center;gap:10px;cursor:pointer;font-weight:600;color:var(--ink-2);margin-top:14px}
+.toggle input{appearance:none;width:44px;height:26px;border-radius:99px;background:#CBD2DC;position:relative;cursor:pointer;margin:0;transition:background .15s}
+.toggle input::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:transform .15s}
+.toggle input:checked{background:var(--ink)}
+.toggle input:checked::after{transform:translateX(18px)}
+.big-btn{height:60px;padding:0 30px;border:0;border-radius:14px;background:var(--ink);color:#fff;font-size:18px;font-weight:700;cursor:pointer;transition:transform .08s}
+.big-btn:hover{background:#223152}
+.big-btn:active{transform:scale(.98)}
+.err{color:var(--warn);font-weight:600;font-size:15px;min-height:1.4em;margin:0}
+
+/* 일정 보기 */
+.when{display:flex;flex-wrap:wrap;gap:6px 22px;margin-top:16px;font-size:17px;color:var(--ink-2);font-weight:500}
+.when b{color:var(--ink);font-weight:700}
+
+.relay{display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin-top:26px}
+.runner{display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 16px 0 6px;border-radius:99px;background:var(--surface);font-weight:600;font-size:15px;border:1.5px solid transparent}
+.runner .n{width:28px;height:28px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;font-size:13px;font-weight:700}
+.runner .tag{font-size:12px;font-weight:700;color:var(--ink);background:var(--marker);border-radius:6px;padding:1px 6px;margin-left:2px}
+.runner{padding-left:16px}
+.runner .n{display:none}
+.runner.next{padding-left:6px}
+.runner.next .n{display:grid}
+.runner.me{border-color:var(--mine);color:var(--mine)}
+.runner.me .n{background:var(--mine)}
+.runner.next{background:none;border:1.5px dashed #B9C1CD;color:var(--muted)}
+.runner.next .n{background:none;border:1.5px dashed #B9C1CD;color:var(--muted)}
+.relay-label{font-size:14px;font-weight:600;color:var(--muted);margin-right:4px}
+
+.block{margin-top:56px}
+.block-head{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;flex-wrap:wrap;margin-bottom:18px}
+.block-head h2{font-size:28px;font-weight:800;letter-spacing:-.03em;margin:0}
+.block-head p{margin:6px 0 0;color:var(--ink-2);word-break:keep-all}
+.name-input{height:56px;width:260px;max-width:100%;padding:0 18px;border:2px solid var(--line);border-radius:14px;background:var(--surface);font-size:19px;font-weight:700}
+.name-input:focus{border-color:var(--mine);outline:none}
+.name-input::placeholder{color:#B5BCC8;font-weight:600}
+.note{color:var(--mine);font-weight:600;font-size:15px;margin:-6px 0 14px}
+
+/* 표 */
+.panel{background:var(--surface);border-radius:var(--radius-lg);padding:20px 20px 22px}
+.scroller{overflow-x:auto;-webkit-overflow-scrolling:touch}
+table.grid{border-collapse:separate;border-spacing:0;width:100%;user-select:none;-webkit-user-select:none}
+table.grid thead th{padding:4px 2px 12px;font-weight:600;text-align:center;color:var(--muted);font-size:13px}
+table.grid thead th .d{display:block;font-size:24px;font-weight:800;color:var(--ink);letter-spacing:-.03em;line-height:1.15;font-variant-numeric:tabular-nums}
+table.grid thead th .m{display:block;font-size:12px;color:var(--muted);font-weight:600}
+table.grid thead th.today .d{color:var(--mine)}
+table.grid tbody th{width:56px;min-width:56px;padding:0 10px 0 0;text-align:right;vertical-align:top;font-size:13px;font-weight:600;color:var(--muted);font-variant-numeric:tabular-nums;position:sticky;left:0;background:var(--surface);z-index:1}
+table.grid tbody th span{display:block;transform:translateY(-9px)}
+table.grid td{min-width:64px;height:30px;padding:0;background:var(--line-soft);border-left:3px solid var(--surface);border-top:1px solid var(--surface)}
+table.grid tr.hour td{border-top:3px solid var(--surface)}
+table.grid tbody tr:first-child td{border-top:0}
+table.grid tbody tr:first-child td:nth-child(2){border-top-left-radius:0}
+table.grid.edit td{cursor:pointer;touch-action:none;transition:background .06s}
+table.grid.edit td:hover{background:#DFE5F0}
+table.grid.edit td.on{background:var(--mine)}
+table.grid.heat td.all{border-top-color:transparent}
+table.grid.edit td.on:hover{background:var(--mine-deep)}
+table.grid.heat td{cursor:pointer}
+table.grid.heat td.all{background:var(--marker)!important}
+table.grid.heat td.picked{box-shadow:inset 0 0 0 3px var(--ink)}
+.grid-foot{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-top:16px;font-size:14px;color:var(--ink-2)}
+.key{display:flex;gap:16px;flex-wrap:wrap;align-items:center}
+.key span{display:inline-flex;align-items:center;gap:7px}
+.key i{width:16px;height:16px;border-radius:4px;display:inline-block}
+.ramp{width:64px!important;background:linear-gradient(90deg,rgba(var(--teal),.15),rgba(var(--teal),.9))}
+
+/* 결과 */
+.best{list-style:none;padding:0;margin:0 0 22px;display:grid;gap:10px}
+.best li{background:var(--surface);border-radius:16px;padding:18px 22px;display:flex;align-items:center;justify-content:space-between;gap:10px 24px;flex-wrap:wrap}
+.best .day{font-weight:700;font-size:16px;color:var(--ink-2);min-width:8.5em}
+.best .time{font-size:24px;font-weight:800;letter-spacing:-.03em;font-variant-numeric:tabular-nums;position:relative;z-index:0;padding:0 4px}
+.best li.full .time::before{content:"";position:absolute;z-index:-1;left:-2px;right:-2px;bottom:3px;height:46%;background:var(--marker);border-radius:3px;transform-origin:left;animation:mark .5s cubic-bezier(.3,.7,.3,1) both}
+.best li:nth-child(2) .time::before{animation-delay:.06s}
+.best li:nth-child(3) .time::before{animation-delay:.12s}
+.best.still li.full .time::before{animation:none}
+@keyframes mark{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.best .len{font-size:15px;color:var(--muted);font-weight:600;margin-left:6px}
+.best .who{font-size:15px;color:var(--ink-2);font-weight:500;text-align:right;word-break:keep-all}
+.best .who b{color:var(--ink)}
+.best .left{display:flex;align-items:baseline;gap:4px 14px;flex-wrap:wrap}
+.empty-state{background:var(--surface);border-radius:16px;padding:26px 22px;color:var(--ink-2);font-weight:500;margin-bottom:22px;word-break:keep-all}
+.detail{margin-top:14px;font-size:15px;color:var(--ink-2);min-height:1.5em;word-break:keep-all}
+.detail b{color:var(--ink)}
+
+/* 하단 고정 바 */
+.dock{position:fixed;left:0;right:0;bottom:0;z-index:5;padding:0 16px calc(16px + env(safe-area-inset-bottom));pointer-events:none}
+.dock-in{pointer-events:auto;max-width:760px;margin:0 auto;background:var(--ink);color:#fff;border-radius:18px;padding:12px 12px 12px 24px;display:flex;align-items:center;justify-content:space-between;gap:14px;box-shadow:0 12px 32px rgba(22,34,58,.28)}
+.dock-msg{font-weight:600;font-size:16px;min-width:0}
+.dock-msg small{display:block;font-size:13px;color:#AEB8CA;font-weight:500}
+.dock-msg.err-msg small{color:#FFB08A}
+.dock-msg.ok-msg small{color:var(--marker)}
+.dock button{flex:none;height:52px;padding:0 22px;border:0;border-radius:12px;background:var(--marker);color:var(--ink);font-weight:800;font-size:16px;cursor:pointer;transition:transform .08s}
+.dock button:hover{background:#FFD93D}
+.dock button:active{transform:scale(.97)}
+
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translate(-50%,12px);z-index:20;max-width:calc(100% - 32px);background:var(--ink);color:#fff;border-radius:14px;padding:14px 22px;font-weight:600;font-size:15px;box-shadow:0 12px 32px rgba(22,34,58,.28);opacity:0;pointer-events:none;transition:opacity .18s,transform .18s}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+
+/* 링크 시트 */
+dialog{border:0;padding:0;background:none;max-width:none;max-height:none;width:100%;height:100%;margin:0}
+dialog::backdrop{background:rgba(22,34,58,.45)}
+.sheet{position:absolute;left:50%;bottom:24px;transform:translateX(-50%);width:min(640px,calc(100% - 32px));background:var(--surface);border-radius:24px;padding:32px;animation:up .28s cubic-bezier(.2,.8,.2,1)}
+@keyframes up{from{transform:translate(-50%,24px);opacity:0}}
+.sheet h3{margin:0;font-size:26px;font-weight:800;letter-spacing:-.03em;word-break:keep-all}
+.sheet p{margin:8px 0 22px;color:var(--ink-2);word-break:keep-all}
+.url-row{display:flex;gap:8px}
+.url-row input{flex:1;min-width:0;height:54px;padding:0 16px;border:1.5px solid var(--line);border-radius:12px;background:var(--paper);font-size:14px;color:var(--ink-2)}
+.url-row button{height:54px;padding:0 22px;border:0;border-radius:12px;font-weight:700;cursor:pointer;font-size:16px}
+.copy-btn{background:var(--ink);color:#fff}
+.copy-btn.done{background:var(--mine)}
+.sheet-x{position:absolute;top:16px;right:16px;width:40px;height:40px;border:0;border-radius:12px;background:none;color:var(--muted);display:grid;place-items:center;cursor:pointer}
+.sheet-x:hover{background:var(--line-soft);color:var(--ink)}
+.sheet h3{padding-right:40px}
+
+@media (max-width:720px){
+  .top{padding:16px}
+  main{padding:0 16px 140px}
+  .hero{padding:14px 0 26px}
+  .hero p{font-size:16px}
+  .setup{padding:24px 20px;gap:26px}
+  .fields{grid-template-columns:1fr;gap:24px}
+  .pair .ctl{flex:1 1 0}
+  .big-btn{width:100%}
+  .block{margin-top:44px}
+  .block-head h2{font-size:24px}
+  .name-input{width:100%}
+  .panel{padding:14px 10px 16px;border-radius:16px}
+  table.grid td{min-width:52px}
+  table.grid tbody th{width:44px;min-width:44px;padding-right:6px}
+  .best .time{font-size:21px}
+  .best .who{text-align:left}
+  .dock-in{padding:10px 10px 10px 18px}
+  .dock-msg{font-size:15px}
+  .dock button{padding:0 16px;font-size:15px}
+  .sheet{bottom:12px;padding:24px 20px}
+  .url-row{flex-direction:column}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+}
+/* 사용 안내 */
+.steps{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.steps li{background:var(--surface);border-radius:16px;padding:20px 22px;display:grid;grid-template-columns:auto 1fr;gap:4px 14px;align-items:start}
+.steps .num{grid-row:span 2;width:32px;height:32px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;font-weight:800;font-size:15px}
+.steps b{font-size:17px;font-weight:700;letter-spacing:-.02em;line-height:32px}
+.steps span{font-size:14px;color:var(--ink-2);word-break:keep-all;line-height:1.55}
+.setup-steps{margin:0 0 20px}
+.guest-steps{margin:8px 0 0}
+.guest-steps li{background:var(--mine-wash)}
+.guest-steps .num{background:var(--mine)}
+@media (max-width:720px){.steps{grid-template-columns:1fr}.steps li{padding:16px 18px}}
+
+/* 공유 줄 */
+.share-row{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:22px}
+.share-btn{height:44px;padding:0 18px;border:0;border-radius:12px;background:var(--ink);color:#fff;font-weight:700;cursor:pointer;font-size:15px}
+.share-btn.done{background:var(--mine)}
+.live{font-size:14px;color:var(--muted);font-weight:500}
+.live::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:#2FB380;margin-right:7px;vertical-align:1px}
+.live.off::before{background:#C9D0DA}
+.mock-bar{background:var(--marker);color:var(--ink);font-size:14px;font-weight:600;text-align:center;padding:8px 16px}
+.loading{padding:80px 0;text-align:center;color:var(--muted);font-weight:600}
+.dock .sub-btn{background:transparent;color:#fff;border:1.5px solid #3A4A6B;font-weight:600}
+.dock .sub-btn:hover{background:#22304D}
+.dock-btns{display:flex;gap:8px;flex:none}
+@media (max-width:720px){.dock .sub-btn{display:none}}
+</style>
+</head>
+<body>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div class="mock-bar hidden" id="mock-bar">테스트 모드예요. 이 브라우저에만 저장돼요</div>
+<header class="top">
+  <div class="brand"><i></i>WhenAll</div>
+  <button class="text-btn hidden" id="btn-new">새 일정표 만들기</button>
+</header>
+
+<main>
+  <div id="loading" class="loading hidden">일정표를 불러오는 중</div>
+
+  <!-- 새 일정표 -->
+  <div id="setup" class="hidden">
+    <section class="hero">
+      <h1>링크 하나로<br>회의 시간 맞추기</h1>
+      <p>각자 되는 시간을 칠하면 겹치는 시간이 바로 보여요. 로그인은 없어요.</p>
+    </section>
+    <ol class="steps setup-steps" aria-label="사용 방법">
+      <li><span class="num">1</span><b>일정표 만들기</b><span>회의명, 후보 날짜, 시간대를 정해요.</span></li>
+      <li><span class="num">2</span><b>내 시간 칠하고 링크 보내기</b><span>저장하면 링크가 나와요. 여러 명에게 한 번에 보내도 돼요.</span></li>
+      <li><span class="num">3</span><b>겹치는 시간 확인</b><span>다른 사람이 저장할 때마다 같은 링크 아래쪽에 모여요.</span></li>
+    </ol>
+    <section class="setup">
+      <input class="title-input" id="s-title" placeholder="회의명을 입력해 보세요" maxlength="60" autocomplete="off" aria-label="회의 이름">
+      <div class="fields">
+        <div class="field">
+          <span>후보 기간</span>
+          <div class="pair"><input class="ctl" type="date" id="s-start"><em>~</em><input class="ctl" type="date" id="s-end"></div>
+          <label class="toggle"><input type="checkbox" id="s-noweekend" checked> 주말 빼기</label>
+        </div>
+        <div class="field">
+          <span>시간대</span>
+          <div class="pair"><select class="ctl" id="s-from"></select><em>~</em><select class="ctl" id="s-to"></select></div>
+          <div class="seg" id="s-step" role="group" aria-label="칸 단위" style="margin-top:12px">
+            <button type="button" data-v="30" aria-pressed="true">30분 칸</button>
+            <button type="button" data-v="60" aria-pressed="false">1시간 칸</button>
+          </div>
+        </div>
+      </div>
+      <div>
+        <button class="big-btn" id="btn-create">일정표 만들기</button>
+        <p class="err" id="setup-err" style="margin-top:12px"></p>
+      </div>
+    </section>
+  </div>
+
+  <!-- 일정 입력 + 결과 -->
+  <div id="board" class="hidden">
+    <section class="hero">
+      <h1 id="title"></h1>
+      <div class="when" id="when"></div>
+      <div class="relay" id="relay"></div>
+      <div class="share-row">
+        <button class="share-btn" id="btn-copy-top">링크 복사</button>
+        <span class="live" id="live">자동 새로고침 중</span>
+      </div>
+    </section>
+
+    <ol class="steps guest-steps hidden" id="guest-steps" aria-label="입력 방법">
+      <li><span class="num">1</span><b>이름 쓰기</b><span>다른 사람이 알아볼 수 있게 써요.</span></li>
+      <li><span class="num">2</span><b>되는 시간 칠하기</b><span>칸을 누르거나 끌어서 칠해요. 칠한 칸을 다시 끌면 지워져요.</span></li>
+      <li><span class="num">3</span><b>저장하기</b><span>아래 저장하기를 누르면 끝이에요. 링크는 다시 안 보내도 돼요.</span></li>
+    </ol>
+
+    <section class="block" style="margin-top:36px">
+      <div class="block-head">
+        <div>
+          <h2>내 시간 칠하기</h2>
+          <p>누르거나 끌어서 칠하고, 칠한 칸에서 끌면 지워져요.</p>
+        </div>
+        <input class="name-input" id="my-name" placeholder="내 이름" maxlength="20" autocomplete="off">
+      </div>
+      <p class="note hidden" id="name-note"></p>
+      <div class="panel">
+        <div class="scroller"><table class="grid edit" id="grid-mine"></table></div>
+        <div class="grid-foot">
+          <div class="key"><span><i style="background:var(--mine)"></i>돼요</span><span><i style="background:var(--line-soft)"></i>안 돼요</span></div>
+          <div style="display:flex;gap:16px">
+            <button class="text-btn" id="btn-clear">모두 지우기</button>
+            <button class="text-btn hidden" id="btn-delete">내 응답 삭제</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="block" id="result">
+      <div class="block-head">
+        <div>
+          <h2 id="result-title">다 같이 되는 시간</h2>
+          <p id="result-hint"></p>
+        </div>
+      </div>
+      <div id="best-wrap"></div>
+      <div class="panel">
+        <div class="scroller"><table class="grid heat" id="grid-heat"></table></div>
+        <div class="grid-foot"><div class="key" id="heat-key"></div></div>
+      </div>
+      <div class="detail" id="detail"></div>
+    </section>
+  </div>
+</main>
+
+<div class="dock hidden" id="dock">
+  <div class="dock-in">
+    <div class="dock-msg" id="dock-msg"></div>
+    <div class="dock-btns"><button id="btn-save">저장하기</button></div>
+  </div>
+</div>
+
+<dialog id="sheet">
+  <div class="sheet" role="document">
+    <button class="sheet-x" id="btn-close" aria-label="닫기"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M4 4l10 10M14 4L4 14" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>
+    <h3 id="sheet-title">참여할 사람에게 링크를 보내 주세요</h3>
+    <p id="sheet-desc">여러 명에게 한 번에 보내도 돼요. 각자 칠하고 저장하면 이 링크에 결과가 모여요.</p>
+    <div class="url-row">
+      <input id="link-url" readonly autofocus aria-label="공유 링크">
+      <button class="copy-btn" id="btn-copy">복사</button>
+    </div>
+  </div>
+</dialog>
+
+<script>
+// Supabase 연결값. 비어 있으면 이 브라우저에만 저장하는 테스트 모드로 동작
+const CONFIG = {
+  url: '',
+  key: ''
+};
+</script>
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const DOW = ['일','월','화','수','목','금','토'];
+  const DOWL = ['일요일','월요일','화요일','수요일','목요일','금요일','토요일'];
+  const POLL_MS = 8000;
+
+  let M = null;          // 회의 {id,title,start_date,days,start_min,end_min,step,organizer}
+  let R = [];            // 응답 [{name,bits,updated_at}]
+  let K = 0, N = 0;
+  let mine = [];
+  let savedBits = null;  // 서버에 저장된 내 칸(비교용)
+  let pickedCell = -1;
+  let step = 30;
+  let lastBestKey = '';
+  let pollTimer = 0;
+
+  // ---------- 저장소 ----------
+  const store = (() => {
+    const lsGet = k => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } };
+    const lsSet = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
+    if (!CONFIG.url || !CONFIG.key) {
+      // 테스트 모드: localStorage를 서버처럼 사용
+      const db = () => lsGet('meetslot:mockdb') || { meetings: {}, responses: {} };
+      const put = d => lsSet('meetslot:mockdb', d);
+      return {
+        mock: true,
+        async createMeeting(m) { const d = db(); d.meetings[m.id] = { ...m, organizer: null }; d.responses[m.id] = {}; put(d); },
+        async getMeeting(id) { return db().meetings[id] || null; },
+        async listResponses(id) { return Object.values(db().responses[id] || {}).map(({ token, ...r }) => r); },
+        async save(id, name, bits, token) {
+          const d = db(); const rs = d.responses[id]; if (!rs) throw new Error('no meeting');
+          if (rs[name] && rs[name].token !== token) return 'name_taken';
+          rs[name] = { name, bits, token, updated_at: new Date().toISOString() };
+          if (!d.meetings[id].organizer) d.meetings[id].organizer = name;
+          put(d); return 'ok';
+        },
+        async remove(id, name, token) { const d = db(); const rs = d.responses[id] || {}; if (rs[name] && rs[name].token === token) { delete rs[name]; put(d); return 'ok'; } return 'not_found'; }
+      };
+    }
+    const base = CONFIG.url.replace(/\/$/, '') + '/rest/v1';
+    const headers = { apikey: CONFIG.key, 'Content-Type': 'application/json' };
+    if (!CONFIG.key.startsWith('sb_')) headers.Authorization = 'Bearer ' + CONFIG.key;
+    const call = async (path, opt = {}) => {
+      const res = await fetch(base + path, { ...opt, headers: { ...headers, ...(opt.headers || {}) } });
+      if (!res.ok) throw new Error(res.status + ' ' + await res.text());
+      return res.status === 204 ? null : res.json();
+    };
+    const rpc = (fn, body) => call('/rpc/' + fn, { method: 'POST', body: JSON.stringify(body) });
+    return {
+      mock: false,
+      async createMeeting(m) { await call('/meetings', { method: 'POST', headers: { Prefer: 'return=minimal' }, body: JSON.stringify(m) }); },
+      async getMeeting(id) { const r = await call(`/meetings?id=eq.${encodeURIComponent(id)}&select=*`); return r[0] || null; },
+      async listResponses(id) { return call(`/responses?meeting_id=eq.${encodeURIComponent(id)}&select=name,bits,updated_at&order=updated_at`); },
+      save: (id, name, bits, token) => rpc('save_response', { p_meeting: id, p_name: name, p_bits: bits, p_token: token }),
+      remove: (id, name, token) => rpc('delete_response', { p_meeting: id, p_name: name, p_token: token })
+    };
+  })();
+
+  // 이 브라우저에서 쓴 이름과 수정용 값
+  const meKey = id => 'meetslot:me:' + id;
+  const getMe = id => { try { return JSON.parse(localStorage.getItem(meKey(id))) || {}; } catch { return {}; } };
+  const setMe = (id, v) => { try { localStorage.setItem(meKey(id), JSON.stringify(v)); } catch {} };
+  const randStr = (n, chars) => { const a = crypto.getRandomValues(new Uint8Array(n)); return Array.from(a, x => chars[x % chars.length]).join(''); };
+  const newId = () => randStr(10, 'abcdefghijkmnpqrstuvwxyz23456789');
+  const newToken = () => randStr(32, 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789');
+
+  // ---------- 칸 인코딩 ----------
+  const b64u = bytes => { let s = ''; bytes.forEach(x => s += String.fromCharCode(x)); return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''); };
+  const unb64u = str => { str = str.replace(/-/g,'+').replace(/_/g,'/'); while (str.length % 4) str += '='; const s = atob(str); return Uint8Array.from(s, c => c.charCodeAt(0)); };
+  const packBits = arr => { const out = new Uint8Array(Math.ceil(arr.length / 8)); arr.forEach((v,i) => { if (v) out[i >> 3] |= 1 << (i & 7); }); return b64u(out); };
+  const unpackBits = (str, n) => { let b; try { b = unb64u(str || ''); } catch { b = new Uint8Array(0); } const out = new Array(n).fill(0); for (let i = 0; i < n; i++) out[i] = (b[i >> 3] >> (i & 7)) & 1; return out; };
+
+  // ---------- 날짜/시간 ----------
+  const parseYMD = s => { const [y,m,d] = s.split('-').map(Number); return Date.UTC(y, m-1, d); };
+  const ymd = t => new Date(t).toISOString().slice(0,10);
+  const dayInfo = i => { const d = new Date(parseYMD(M.start_date) + M.days[i] * 864e5); return { y: d.getUTCFullYear(), m: d.getUTCMonth()+1, d: d.getUTCDate(), w: d.getUTCDay() }; };
+  const hm = min => String(Math.floor(min/60)).padStart(2,'0') + ':' + String(min%60).padStart(2,'0');
+  const dayLabel = i => { const x = dayInfo(i); return `${x.m}월 ${x.d}일 ${DOWL[x.w]}`; };
+  const dur = m => (m >= 60 ? Math.floor(m/60) + '시간' : '') + (m % 60 ? (m >= 60 ? ' ' : '') + (m % 60) + '분' : '');
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const now = new Date();
+  const todayYMD = ymd(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()));
+  const shareUrl = () => location.origin + location.pathname + '?m=' + M.id;
+
+  // ---------- 화면 전환 ----------
+  function show(view) {
+    ['loading','setup','board'].forEach(id => $(id).classList.toggle('hidden', id !== view));
+    $('dock').classList.toggle('hidden', view !== 'board');
+    $('btn-new').classList.toggle('hidden', view !== 'board');
+  }
+
+  // ---------- 설정 ----------
+  function fillTimeSelect(sel, def) {
+    for (let m = 0; m <= 24*60; m += 30) { const o = document.createElement('option'); o.value = m; o.textContent = hm(m); if (m === def) o.selected = true; sel.appendChild(o); }
+  }
+  $('s-step').addEventListener('click', ev => {
+    const b = ev.target.closest('button'); if (!b) return;
+    step = +b.dataset.v;
+    $('s-step').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b));
+  });
+  function showSetup(msg) {
+    M = null; stopPoll();
+    show('setup');
+    document.title = 'WhenAll';
+    $('setup-err').textContent = msg || '';
+  }
+  $('btn-create').onclick = async () => {
+    const err = $('setup-err'); err.textContent = '';
+    const title = $('s-title').value.trim();
+    if (!title) { toast('회의명을 입력해 주세요'); $('s-title').focus(); return; }
+    const a = $('s-start').value, b = $('s-end').value;
+    if (!a || !b) return err.textContent = '시작일과 종료일을 골라 주세요.';
+    const ta = parseYMD(a), tb = parseYMD(b);
+    if (tb < ta) return err.textContent = '종료일을 시작일 이후로 골라 주세요.';
+    const days = [];
+    for (let i = 0, t0 = ta; t0 <= tb; i++, t0 += 864e5) {
+      const w = new Date(t0).getUTCDay();
+      if ($('s-noweekend').checked && (w === 0 || w === 6)) continue;
+      days.push(i);
+    }
+    if (!days.length) return err.textContent = '주말을 빼면 남는 날이 없어요. 기간을 늘려 주세요.';
+    if (days.length > 31) return err.textContent = '후보 날짜는 31일까지만 고를 수 있어요.';
+    const s = +$('s-from').value, e = +$('s-to').value;
+    if (e <= s) return err.textContent = '끝나는 시각을 시작 시각보다 늦게 골라 주세요.';
+    if ((e - s) % step) return err.textContent = '1시간 칸으로 나누려면 정시로 맞춰 주세요.';
+    const m = { id: newId(), title, start_date: a, days, start_min: s, end_min: e, step };
+    const btn = $('btn-create'); btn.disabled = true; btn.textContent = '만드는 중';
+    try {
+      await store.createMeeting(m);
+      setMe(m.id, { ...getMe(m.id), organizer: true });
+      history.pushState(null, '', '?m=' + m.id);
+      await openMeeting(m.id);
+      window.scrollTo(0, 0);
+    } catch (e2) {
+      err.textContent = '일정표를 만들지 못했어요. 잠시 뒤 다시 눌러 주세요.';
+      console.error(e2);
+    } finally { btn.disabled = false; btn.textContent = '일정표 만들기'; }
+  };
+
+  // ---------- 회의 열기 ----------
+  async function openMeeting(id) {
+    show('loading');
+    let m, r;
+    try { [m, r] = await Promise.all([store.getMeeting(id), store.listResponses(id)]); }
+    catch (e) { console.error(e); return showSetup('일정표를 불러오지 못했어요. 인터넷 연결을 확인하고 새로고침해 주세요.'); }
+    if (!m) return showSetup('없는 일정표예요. 링크가 끝까지 복사됐는지 확인해 주세요.');
+    M = m; R = r || [];
+    K = (M.end_min - M.start_min) / M.step; N = M.days.length * K;
+    pickedCell = -1; lastBestKey = '';
+    show('board');
+    $('title').textContent = M.title;
+    document.title = M.title + ' | WhenAll';
+    const f = dayInfo(0), l = dayInfo(M.days.length - 1);
+    $('when').innerHTML = `<span><b>${f.m}월 ${f.d}일</b> ~ <b>${l.m}월 ${l.d}일</b> 중 ${M.days.length}일</span><span><b>${hm(M.start_min)}</b> ~ <b>${hm(M.end_min)}</b></span>`;
+    buildGrid($('grid-mine')); buildGrid($('grid-heat'));
+    const me = getMe(M.id);
+    $('my-name').value = me.name || '';
+    const prev = me.name && R.find(x => x.name === me.name);
+    mine = prev ? unpackBits(prev.bits, N) : new Array(N).fill(0);
+    savedBits = prev ? prev.bits : null;
+    $('name-note').classList.add('hidden');
+    paintMine();
+    renderAll();
+    startPoll();
+  }
+
+  function buildGrid(tbl) {
+    let h = '<thead><tr><th></th>';
+    let prevM = -1;
+    for (let d = 0; d < M.days.length; d++) {
+      const x = dayInfo(d);
+      const isToday = `${x.y}-${String(x.m).padStart(2,'0')}-${String(x.d).padStart(2,'0')}` === todayYMD;
+      h += `<th class="${isToday ? 'today' : ''}"><span class="m">${x.m !== prevM ? x.m + '월' : '&nbsp;'}</span><span class="d">${x.d}</span>${DOW[x.w]}</th>`;
+      prevM = x.m;
+    }
+    h += '</tr></thead><tbody>';
+    for (let k = 0; k < K; k++) {
+      const min = M.start_min + k * M.step;
+      const onHour = min % 60 === 0;
+      h += `<tr class="${onHour && k ? 'hour' : ''}"><th>${onHour ? `<span>${hm(min)}</span>` : ''}</th>`;
+      for (let d = 0; d < M.days.length; d++) h += `<td data-i="${d*K+k}"></td>`;
+      h += '</tr>';
+    }
+    tbl.innerHTML = h + '</tbody>';
+  }
+
+  // ---------- 자동 새로고침 ----------
+  function startPoll() { stopPoll(); pollTimer = setInterval(refresh, POLL_MS); }
+  function stopPoll() { clearInterval(pollTimer); pollTimer = 0; }
+  async function refresh() {
+    if (!M || document.hidden || painting) return;
+    try {
+      const r = await store.listResponses(M.id);
+      $('live').classList.remove('off'); $('live').textContent = '자동 새로고침 중';
+      const sig = x => x.map(e => e.name + ':' + e.bits).join('|');
+      if (sig(r) === sig(R)) return;
+      const before = new Set(R.map(e => e.name));
+      R = r;
+      const myName = $('my-name').value.trim();
+      const added = R.map(e => e.name).filter(n => !before.has(n) && n !== myName);
+      renderAll();
+      if (added.length) flash(`${added.join(', ')} 님이 입력했어요`, `지금까지 ${R.length}명`, 'ok');
+    } catch { $('live').classList.add('off'); $('live').textContent = '연결이 끊겨 새로고침을 멈췄어요'; }
+  }
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) refresh(); });
+
+  // ---------- 칠하기 ----------
+  let painting = false, paintVal = 1, lastIdx = -1;
+  const gm = $('grid-mine');
+  const cellIdx = el => (el && el.dataset && el.dataset.i !== undefined) ? +el.dataset.i : -1;
+  gm.addEventListener('pointerdown', ev => {
+    const i = cellIdx(ev.target); if (i < 0) return;
+    ev.preventDefault();
+    painting = true; paintVal = mine[i] ? 0 : 1; lastIdx = -1;
+    setCell(i);
+  });
+  window.addEventListener('pointermove', ev => {
+    if (!painting) return;
+    const el = document.elementFromPoint(ev.clientX, ev.clientY);
+    if (!el || !gm.contains(el)) return;
+    setCell(cellIdx(el));
+  });
+  const stop = () => { if (painting) { painting = false; renderAll(); } };
+  window.addEventListener('pointerup', stop);
+  window.addEventListener('pointercancel', stop);
+  function setCell(i) {
+    if (i < 0 || i === lastIdx) return;
+    lastIdx = i; mine[i] = paintVal;
+    gm.querySelector(`td[data-i="${i}"]`).classList.toggle('on', !!paintVal);
+  }
+  function paintMine() { gm.querySelectorAll('td').forEach(td => td.classList.toggle('on', !!mine[+td.dataset.i])); }
+
+  $('my-name').addEventListener('input', () => renderDock());
+  $('my-name').addEventListener('change', () => {
+    const name = $('my-name').value.trim();
+    const me = getMe(M.id);
+    const prev = R.find(x => x.name === name);
+    const note = $('name-note');
+    if (prev && me.name === name) {
+      mine = unpackBits(prev.bits, N); savedBits = prev.bits; paintMine();
+      note.classList.add('hidden');
+    } else if (prev) {
+      note.textContent = `다른 기기에서 ${name} 이름으로 이미 입력했어요. 본인이면 그 기기에서 고치고, 아니면 이름을 조금 다르게 써 주세요.`;
+      note.classList.remove('hidden'); savedBits = null;
+    } else { note.classList.add('hidden'); savedBits = null; }
+    renderAll();
+  });
+  $('btn-clear').onclick = () => { mine.fill(0); paintMine(); renderAll(); };
+
+  // ---------- 저장 ----------
+  $('btn-save').onclick = async () => {
+    const name = $('my-name').value.trim();
+    if (!name) { flash('이름을 먼저 써 주세요', '누구 시간인지 알 수 있게 써 주세요', 'err'); $('my-name').focus(); return; }
+    if (!mine.some(Boolean)) { flash('되는 시간을 한 칸 이상 칠해 주세요', '모두 안 된다면 내 응답 삭제를 눌러 주세요', 'err'); return; }
+    const me = getMe(M.id);
+    const token = me.token || newToken();
+    const btn = $('btn-save'); btn.disabled = true; btn.textContent = '저장 중';
+    try {
+      const bits = packBits(mine);
+      const res = await store.save(M.id, name, bits, token);
+      if (res === 'name_taken') { flash('같은 이름이 이미 있어요', '이름을 조금 다르게 써 주세요(예: 홍길동 EBS)', 'err'); return; }
+      const firstSave = !me.name;
+      setMe(M.id, { ...me, name, token });
+      savedBits = bits;
+      const r = await store.listResponses(M.id); R = r;
+      if (!M.organizer) M.organizer = name;
+      renderAll();
+      if (firstSave && me.organizer) openSheet();
+      else flash('저장했어요', '같은 링크에서 바로 보여요', 'ok');
+    } catch (e) {
+      console.error(e);
+      flash('저장하지 못했어요', '인터넷 연결을 확인하고 다시 눌러 주세요', 'err');
+    } finally { btn.disabled = false; btn.textContent = '저장하기'; }
+  };
+
+  $('btn-delete').onclick = async () => {
+    const me = getMe(M.id);
+    if (!me.name || !me.token) return;
+    try {
+      await store.remove(M.id, me.name, me.token);
+      setMe(M.id, { organizer: me.organizer, token: me.token });
+      R = await store.listResponses(M.id);
+      mine = new Array(N).fill(0); savedBits = null; paintMine();
+      $('my-name').value = '';
+      renderAll();
+      flash('내 응답을 지웠어요', '다시 칠하고 저장하면 새로 들어가요', 'ok');
+    } catch { flash('지우지 못했어요', '잠시 뒤 다시 눌러 주세요', 'err'); }
+  };
+
+  // ---------- 공유 ----------
+  function openSheet() { $('link-url').value = shareUrl(); $('sheet').showModal(); copy(shareUrl(), $('btn-copy')); }
+  $('btn-copy').onclick = () => copy($('link-url').value, $('btn-copy'));
+  $('btn-copy-top').onclick = () => copy(shareUrl(), $('btn-copy-top'));
+  async function copy(text, btn) {
+    try { await navigator.clipboard.writeText(text); }
+    catch { const i = $('link-url'); i.value = text; i.select(); document.execCommand('copy'); }
+    const label = btn.textContent;
+    btn.textContent = '복사됨'; btn.classList.add('done');
+    setTimeout(() => { btn.textContent = label === '복사됨' ? '복사' : label; btn.classList.remove('done'); }, 1600);
+  }
+  $('btn-close').onclick = () => $('sheet').close();
+  $('sheet').addEventListener('click', ev => { if (ev.target === $('sheet')) $('sheet').close(); });
+  $('btn-new').onclick = () => { history.pushState(null, '', location.pathname); showSetup(); window.scrollTo(0, 0); };
+
+  // ---------- 하단 바 ----------
+  let flashTimer = 0, flashing = false;
+  let toastTimer = 0;
+  function toast(msg) {
+    const el = $('toast'); el.textContent = msg; el.classList.add('show');
+    clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove('show'), 2400);
+  }
+  function flash(msg, sub, kind) {
+    const el = $('dock-msg');
+    flashing = true;
+    el.className = 'dock-msg ' + (kind === 'ok' ? 'ok-msg' : 'err-msg');
+    el.innerHTML = `${esc(msg)}<small>${esc(sub)}</small>`;
+    clearTimeout(flashTimer);
+    flashTimer = setTimeout(() => { flashing = false; el.className = 'dock-msg'; renderDock(); }, kind === 'ok' ? 3200 : 2800);
+  }
+  function renderDock() {
+    if (!M) return;
+    { const me = getMe(M.id); $('guest-steps').classList.toggle('hidden', !!(me.name || me.organizer)); }
+    if (flashing) return;
+    const name = $('my-name').value.trim();
+    const sel = mine.filter(Boolean).length * M.step;
+    const dirty = packBits(mine) !== savedBits;
+    let main, sub;
+    if (!sel && !savedBits) { main = name ? `${esc(name)} 님, 되는 시간을 칠하세요` : '이름을 쓰고 되는 시간을 칠하세요'; sub = '다 칠했으면 저장해 주세요'; }
+    else if (dirty) { main = `${dur(sel) || '0분'} 칠했어요`; sub = name ? '저장해야 다른 사람에게 보여요' : '저장하기 전에 이름을 써 주세요'; }
+    else { main = `${dur(sel)} 저장됨`; sub = '고치면 다시 저장해 주세요'; }
+    $('dock-msg').innerHTML = `${main}<small>${sub}</small>`;
+    $('btn-save').textContent = '저장하기';
+    $('btn-delete').classList.toggle('hidden', !(getMe(M.id).name && R.some(x => x.name === getMe(M.id).name)));
+  }
+
+  // ---------- 결과 ----------
+  function people() {
+    const name = $('my-name').value.trim();
+    const myName = getMe(M.id).name;
+    const list = R.filter(x => x.name !== myName).map(x => ({ n: x.name, bits: unpackBits(x.bits, N), me: false }));
+    if (mine.some(Boolean) || (myName && R.some(x => x.name === myName))) list.push({ n: name || myName || '나', bits: mine.slice(), me: true });
+    return list;
+  }
+
+  function renderRelay(list) {
+    const org = M.organizer;
+    const sorted = list.slice().sort((a, b) => (b.n === org) - (a.n === org));
+    const parts = sorted.map(p => `<span class="runner ${p.me ? 'me' : ''}">${esc(p.n)}${p.me ? ' (나)' : ''}${p.n === org ? '<span class="tag">시작</span>' : ''}</span>`);
+    if (!list.some(p => p.me)) parts.push(`<span class="runner me">나</span>`);
+    $('relay').innerHTML = `<span class="relay-label">${list.length ? `${list.length}명 입력` : '아직 입력한 사람이 없어요'}</span>` + parts.join('');
+  }
+
+  function renderAll() {
+    const list = people();
+    const total = list.length;
+    renderRelay(list);
+    renderDock();
+
+    const cnt = new Array(N).fill(0);
+    list.forEach(p => p.bits.forEach((v,i) => { if (v) cnt[i]++; }));
+    const max = Math.max(0, ...cnt);
+
+    $('grid-heat').querySelectorAll('td').forEach(td => {
+      const i = +td.dataset.i, c = cnt[i];
+      td.style.background = c ? `rgba(var(--teal),${(0.14 + 0.72 * c / Math.max(total,1)).toFixed(3)})` : '';
+      td.classList.toggle('all', total > 1 && c === total);
+      td.classList.toggle('picked', i === pickedCell);
+      td.title = c ? `${c}/${total}명 가능` : '';
+    });
+    $('heat-key').innerHTML = total
+      ? `<span><i class="ramp"></i>되는 사람 수</span>` + (total > 1 ? `<span><i style="background:var(--marker)"></i>모두 돼요</span>` : '')
+      : '';
+
+    const key = Array.from({length:N}, (_,i) => list.map(p => p.bits[i]).join(''));
+    const wrap = $('best-wrap');
+    if (!total) {
+      $('result-title').textContent = '다 같이 되는 시간';
+      $('result-hint').textContent = '';
+      wrap.innerHTML = '<div class="empty-state">위 표에 칠하면 겹치는 시간이 여기에 나와요.</div>';
+      renderDetail(list); return;
+    }
+    let need = total, full = total > 1, ranges = findRanges(cnt, total, key);
+    if (total === 1) {
+      $('result-title').textContent = '지금까지 모인 시간';
+      $('result-hint').textContent = '아직 한 명만 입력했어요. 링크를 보내면 다른 사람 시간도 모여요.';
+    } else if (ranges.length) {
+      $('result-title').textContent = '다 같이 되는 시간';
+      $('result-hint').textContent = `${total}명 모두 되는 시간이 ${ranges.length}개 있어요.`;
+    } else {
+      need = max; full = false;
+      ranges = max ? findRanges(cnt, max, key) : [];
+      $('result-title').textContent = '가장 많이 겹치는 시간';
+      $('result-hint').textContent = max
+        ? `${total}명 모두 되는 시간은 없어요. ${max}명이 되는 시간이에요.`
+        : '아직 겹치는 시간이 없어요.';
+    }
+    if (!ranges.length) { wrap.innerHTML = '<div class="empty-state">겹치는 시간이 없어요. 기간을 넓혀 새 일정표를 만들어 주세요.</div>'; renderDetail(list); return; }
+    ranges.sort((a, b) => (b.b - b.a) - (a.b - a.a) || a.d - b.d || a.a - b.a);
+    const bestKey = (full ? 'f' : 'p') + ranges.map(r => `${r.d}.${r.a}.${r.b}`).join(',');
+    const ul = document.createElement('ul'); ul.className = 'best';
+    ranges.forEach(r => {
+      const i0 = r.d*K + r.a;
+      const missing = list.filter(p => !p.bits[i0]).map(p => esc(p.n));
+      const li = document.createElement('li');
+      if (full) li.className = 'full';
+      li.innerHTML = `<div class="left"><span class="day">${dayLabel(r.d)}</span><span><span class="time">${hm(M.start_min + r.a*M.step)} ~ ${hm(M.start_min + (r.b+1)*M.step)}</span><span class="len">${dur((r.b - r.a + 1) * M.step)}</span></span></div>`
+        + `<div class="who">${total > 1 ? (missing.length ? `<b>${need}/${total}명</b> 가능, ${missing.join(', ')} 님 안 됨` : `<b>${total}명 모두</b> 가능`) : ''}</div>`;
+      ul.appendChild(li);
+    });
+    if (bestKey === lastBestKey) ul.classList.add('still');
+    wrap.replaceChildren(ul);
+    lastBestKey = bestKey;
+    renderDetail(list);
+  }
+
+  // 같은 날, 같은 사람 조합이 이어지는 칸끼리 묶기
+  function findRanges(cnt, need, key) {
+    const out = [];
+    for (let d = 0; d < M.days.length; d++) {
+      let a = -1;
+      for (let k = 0; k <= K; k++) {
+        const i = d*K + k;
+        const hit = k < K && cnt[i] >= need;
+        if (a >= 0 && (!hit || key[i] !== key[d*K + a])) { out.push({ d, a, b: k - 1 }); a = -1; }
+        if (hit && a < 0) a = k;
+      }
+    }
+    return out;
+  }
+
+  $('grid-heat').addEventListener('click', ev => {
+    const i = cellIdx(ev.target); if (i < 0) return;
+    pickedCell = pickedCell === i ? -1 : i;
+    renderAll();
+  });
+  function renderDetail(list) {
+    if (pickedCell < 0) { $('detail').textContent = list.length > 1 ? '칸을 누르면 그 시간에 누가 되는지 나와요.' : ''; return; }
+    const d = Math.floor(pickedCell / K), k = pickedCell % K;
+    const ok = list.filter(p => p.bits[pickedCell]).map(p => esc(p.n));
+    const no = list.filter(p => !p.bits[pickedCell]).map(p => esc(p.n));
+    $('detail').innerHTML = `<b>${dayLabel(d)} ${hm(M.start_min + k*M.step)} ~ ${hm(M.start_min + (k+1)*M.step)}</b>  되는 사람: ${ok.join(', ') || '없음'}${no.length ? `  /  안 되는 사람: ${no.join(', ')}` : ''}`;
+  }
+
+  // ---------- 시작 ----------
+  if (store.mock) $('mock-bar').classList.remove('hidden');
+  fillTimeSelect($('s-from'), 9*60);
+  fillTimeSelect($('s-to'), 18*60);
+  const t0 = parseYMD(todayYMD);
+  // 기본 후보 기간: 이번 주 월~금(주말에 열면 다음 주 월~금)
+  const w0 = new Date(t0).getUTCDay();
+  const mon = t0 + (w0 === 6 ? 2 : w0 === 0 ? 1 : 1 - w0) * 864e5;
+  $('s-start').value = ymd(mon); $('s-end').value = ymd(mon + 4*864e5);
+
+  function route() {
+    const id = new URLSearchParams(location.search).get('m');
+    if (id && /^[a-z0-9]{8,16}$/.test(id)) openMeeting(id);
+    else showSetup(id ? '링크 주소가 잘못됐어요. 받은 링크를 다시 확인해 주세요.' : '');
+  }
+  window.addEventListener('popstate', route);
+  route();
+})();
+</script>
+</body>
+</html>
