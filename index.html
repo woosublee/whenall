@@ -404,7 +404,8 @@ const CONFIG = {
     const call = async (path, opt = {}) => {
       const res = await fetch(base + path, { ...opt, headers: { ...headers, ...(opt.headers || {}) } });
       if (!res.ok) throw new Error(res.status + ' ' + await res.text());
-      return res.status === 204 ? null : res.json();
+      const txt = await res.text();
+      return txt ? JSON.parse(txt) : null;
     };
     const rpc = (fn, body) => call('/rpc/' + fn, { method: 'POST', body: JSON.stringify(body) });
     return {
