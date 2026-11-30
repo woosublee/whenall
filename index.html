@@ -583,16 +583,17 @@ const CONFIG = {
   // 시작 칸에서 지금 칸까지 사각형을 통째로 칠함(빠르게 끌어도 빈칸이 생기지 않게)
   let painting = false, paintVal = 1, anchor = -1, lastIdx = -1, base = null;
   const gm = $('grid-mine');
-  const cellIdx = el => { const td = el && el.closest && el.closest('td[data-i]'); return td && gm.contains(td) ? +td.dataset.i : -1; };
+  // 표 안의 칸 번호(tbl을 주면 그 표의 칸만)
+  const cellIdx = (el, tbl) => { const td = el && el.closest && el.closest('td[data-i]'); return td && (!tbl || tbl.contains(td)) ? +td.dataset.i : -1; };
   gm.addEventListener('pointerdown', ev => {
-    const i = cellIdx(ev.target); if (i < 0) return;
+    const i = cellIdx(ev.target, gm); if (i < 0) return;
     ev.preventDefault();
     painting = true; paintVal = mine[i] ? 0 : 1; anchor = i; lastIdx = -1; base = mine.slice();
     paintTo(i);
   });
   window.addEventListener('pointermove', ev => {
     if (!painting) return;
-    paintTo(cellIdx(document.elementFromPoint(ev.clientX, ev.clientY)));
+    paintTo(cellIdx(document.elementFromPoint(ev.clientX, ev.clientY), gm));
   });
   const stop = () => { if (painting) { painting = false; base = null; renderAll(); } };
   window.addEventListener('pointerup', stop);
@@ -809,7 +810,7 @@ const CONFIG = {
   }
 
   $('grid-heat').addEventListener('click', ev => {
-    const i = cellIdx(ev.target); if (i < 0) return;
+    const i = cellIdx(ev.target, $('grid-heat')); if (i < 0) return;
     pickedCell = pickedCell === i ? -1 : i;
     renderAll();
   });
