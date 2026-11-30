@@ -63,7 +63,7 @@ button{cursor:pointer}
 select.box{text-align:center;text-align-last:center}
 .lb-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
 .lb-row .lb{font-size:14px;color:var(--g600);font-weight:500}
-.opt{display:flex;gap:8px;align-items:center;font-size:14px;font-weight:500;color:var(--g800);cursor:pointer}
+.opt{display:flex;justify-content:flex-end;gap:8px;align-items:center;margin-top:12px;font-size:15px;font-weight:500;color:var(--g800);cursor:pointer}
 .opt input{appearance:none;-webkit-appearance:none;width:42px;height:26px;border-radius:30px;background:var(--g300);position:relative;margin:0;flex:none;transition:background .2s;cursor:pointer}
 .opt input::after{content:"";position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.15);transition:transform .2s}
 .opt input:checked{background:var(--b500)}
@@ -216,8 +216,9 @@ dialog::backdrop{background:rgba(0,0,0,.4)}
     <input class="txt" id="s-title" placeholder="회의명을 입력해 보세요" maxlength="60" autocomplete="off">
   </div>
   <div class="field">
-    <div class="lb-row"><span class="lb">날짜</span><label class="opt">주말은 빼기<input type="checkbox" id="s-noweekend" checked></label></div>
+    <span class="lb">날짜</span>
     <div class="pair"><input class="box" type="date" id="s-start" aria-label="시작일"><em>~</em><input class="box" type="date" id="s-end" aria-label="종료일"></div>
+    <label class="opt">주말은 빼기<input type="checkbox" id="s-noweekend" checked></label>
   </div>
   <div class="field">
     <span class="lb">시간</span>
