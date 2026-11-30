@@ -812,7 +812,19 @@ const CONFIG = {
   function route() {
     curUrl = location.href;
     const id = new URLSearchParams(location.search).get('m');
-    if (id && /^[a-z0-9]{8,16}$/.test(id)) openMeeting(id);
+    if (id && /^[a-z0-9]{8,16}$/.test(id)) {
+      // 내 응답 수정 링크(#claim=...): 다른 곳(CLI 등)에서 저장한 내 응답을 이 브라우저에서 고칠 수 있게
+      const c = /[#&]claim=([A-Za-z0-9_-]+)/.exec(location.hash);
+      if (c) {
+        try {
+          const v = JSON.parse(new TextDecoder().decode(unb64u(c[1])));
+          if (v && v.name && v.token) setMe(id, { ...getMe(id), name: String(v.name), token: String(v.token), organizer: true });
+        } catch {}
+        history.replaceState(null, '', location.pathname + location.search);
+        curUrl = location.href;
+      }
+      openMeeting(id);
+    }
     else showSetup(id ? '링크 주소가 잘못됐어요. 받은 링크를 다시 확인해 주세요.' : '');
   }
   window.addEventListener('popstate', () => {
