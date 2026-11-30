@@ -29,7 +29,7 @@
   --red:#F04452; --logo:#191F28; --logo-bar:#3182F6;
 }
 *{box-sizing:border-box}
-html{-webkit-text-size-adjust:100%}
+html{-webkit-text-size-adjust:100%;touch-action:manipulation}
 body{margin:0;background:var(--g100);color:var(--g900);
   font-family:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo",sans-serif;
   font-size:16px;line-height:1.5;letter-spacing:-.01em;-webkit-font-smoothing:antialiased}
@@ -134,7 +134,8 @@ table.grid tr.hour th span{transform:translateY(-4px)}
 table.grid td::before{content:"";position:absolute;left:0;right:0;top:0;bottom:0;border-radius:6px;background:var(--g100);transition:background .08s}
 table.grid tr.hour td::before{top:4px}
 table.grid td.l1::before{background:var(--b50)} table.grid td.l2::before{background:var(--b100)} table.grid td.l3::before{background:var(--b200)}
-table.grid.edit td{cursor:pointer;touch-action:none}
+table.grid td{touch-action:manipulation;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+table.grid.edit td{cursor:pointer}
 table.grid.edit td.on::before{background:var(--b500)}
 @media (hover:hover){table.grid.edit td:hover::before{box-shadow:inset 0 0 0 2px var(--b200)} table.grid.edit td.on:hover::before{background:var(--b600);box-shadow:none}}
 table.grid.heat td{cursor:pointer}
@@ -511,19 +512,35 @@ const CONFIG = {
   const gm = $('grid-mine');
   // 표 안의 칸 번호(tbl을 주면 그 표의 칸만)
   const cellIdx = (el, tbl) => { const td = el && el.closest && el.closest('td[data-i]'); return td && (!tbl || tbl.contains(td)) ? +td.dataset.i : -1; };
+  // 마우스: 바로 드래그로 칠하기
+  // 터치: 쓸어 넘기면 스크롤, 톡 누르면 한 칸, 꾹 누른 뒤 끌면 범위 칠하기
+  const HOLD_MS = 300, MOVE_TOL = 8;
+  let hold = null; // {i, x, y, timer}
+  function startPaint(i) { painting = true; paintVal = mine[i] ? 0 : 1; anchor = i; lastIdx = -1; base = mine.slice(); paintTo(i); }
+  function cancelHold() { if (hold) { clearTimeout(hold.timer); hold = null; } }
   gm.addEventListener('pointerdown', ev => {
     const i = cellIdx(ev.target, gm); if (i < 0) return;
-    ev.preventDefault();
-    painting = true; paintVal = mine[i] ? 0 : 1; anchor = i; lastIdx = -1; base = mine.slice();
-    paintTo(i);
+    if (ev.pointerType !== 'touch') { ev.preventDefault(); startPaint(i); return; }
+    cancelHold();
+    hold = { i, x: ev.clientX, y: ev.clientY, timer: setTimeout(() => {
+      const h = hold; hold = null; if (!h) return;
+      startPaint(h.i);
+      if (navigator.vibrate) navigator.vibrate(10);
+    }, HOLD_MS) };
   });
   window.addEventListener('pointermove', ev => {
+    if (hold && Math.hypot(ev.clientX - hold.x, ev.clientY - hold.y) > MOVE_TOL) cancelHold(); // 스크롤로 판단
     if (!painting) return;
     paintTo(cellIdx(document.elementFromPoint(ev.clientX, ev.clientY), gm));
   });
+  // 꾹 누른 뒤에는 화면이 스크롤되지 않게
+  gm.addEventListener('touchmove', ev => { if (painting) ev.preventDefault(); }, { passive: false });
   const stop = () => { if (painting) { painting = false; base = null; renderAll(); } };
-  window.addEventListener('pointerup', stop);
-  window.addEventListener('pointercancel', stop);
+  window.addEventListener('pointerup', () => {
+    if (hold) { const i = hold.i; cancelHold(); startPaint(i); } // 짧게 톡: 한 칸
+    stop();
+  });
+  window.addEventListener('pointercancel', () => { cancelHold(); stop(); });
   function paintTo(i) {
     if (i < 0 || i === lastIdx) return;
     lastIdx = i;
@@ -717,33 +734,41 @@ const CONFIG = {
       ? `<span><i style="background:var(--b100)"></i>일부 돼요</span>` + (total > 1 ? `<span><i style="background:var(--b500)"></i>모두 돼요</span>` : '')
       : '';
 
-    const key = Array.from({length:N}, (_,i) => list.map(p => p.bits[i]).join(''));
-    const wrap = $('best-wrap');
-    const card = (cls, label, main, sub, rest) => `<div class="best ${cls}"><small>${label}</small><strong>${main}</strong>${sub ? `<em>${sub}</em>` : ''}${rest}</div>`;
-    if (!total) {
-      wrap.innerHTML = card('empty', '아직 입력한 사람이 없어요', '되는 시간을 칠하고<br>링크를 보내 주세요', '', '');
-      renderDetail(list); return;
-    }
-    let need = total, full = total > 1, ranges = findRanges(cnt, total, key), label;
-    if (total === 1) label = '지금은 한 명만 입력했어요';
-    else if (ranges.length) label = `${total}명 모두 돼요`;
-    else {
-      need = max; full = false;
-      ranges = max ? findRanges(cnt, max, key) : [];
-      label = max ? `${total}명 중 ${max}명이 돼요` : '';
-    }
-    if (!ranges.length) { wrap.innerHTML = card('part empty', '겹치는 시간이 없어요', '기간을 넓혀<br>새 일정표를 만들어 주세요', '', ''); renderDetail(list); return; }
-    ranges.sort((a, b) => (b.b - b.a) - (a.b - a.a) || a.d - b.d || a.a - b.a);
-    const rng = r => `${hm(M.start_min + r.a*M.step)} ~ ${hm(M.start_min + (r.b+1)*M.step)}`;
-    const top = ranges[0];
-    const missing = list.filter(p => !p.bits[top.d*K + top.a]).map(p => esc(p.n));
-    const sub = dur((top.b - top.a + 1) * M.step) + (missing.length && total > 1 ? `, ${missing.join(', ')} 님 안 됨` : '');
-    const rest = ranges.length > 1
-      ? '<ul>' + ranges.slice(1, 6).map(r => `<li>${esc(dayLabel(r.d))} ${rng(r)}<span>${dur((r.b - r.a + 1) * M.step)}</span></li>`).join('') + '</ul>'
-      : '';
-    wrap.innerHTML = card(full ? '' : 'part', label, `${esc(dayLabel(top.d))}<br>${rng(top)}`, sub, rest);
-    lastBestKey = '';
+    // 결과 카드는 저장된 응답 기준(칠하는 도중 카드 높이가 바뀌어 표가 밀리지 않게)
+    const savedList = R.map(x => ({ n: x.name, bits: unpackBits(x.bits, N), me: x.name === getMe(M.id).name }));
+    const sc = new Array(N).fill(0);
+    savedList.forEach(p => p.bits.forEach((v,i) => { if (v) sc[i]++; }));
+    renderBest(savedList, savedList.length, sc, Math.max(0, ...sc));
     renderDetail(list);
+  }
+
+  function renderBest(list, total, cnt, max) {
+      const key = Array.from({length:N}, (_,i) => list.map(p => p.bits[i]).join(''));
+      const wrap = $('best-wrap');
+      const card = (cls, label, main, sub, rest) => `<div class="best ${cls}"><small>${label}</small><strong>${main}</strong>${sub ? `<em>${sub}</em>` : ''}${rest}</div>`;
+      if (!total) {
+        wrap.innerHTML = card('empty', '아직 입력한 사람이 없어요', '되는 시간을 칠하고<br>링크를 보내 주세요', '', '');
+        return;
+      }
+      let need = total, full = total > 1, ranges = findRanges(cnt, total, key), label;
+      if (total === 1) label = '지금은 한 명만 입력했어요';
+      else if (ranges.length) label = `${total}명 모두 돼요`;
+      else {
+        need = max; full = false;
+        ranges = max ? findRanges(cnt, max, key) : [];
+        label = max ? `${total}명 중 ${max}명이 돼요` : '';
+      }
+      if (!ranges.length) { wrap.innerHTML = card('part empty', '겹치는 시간이 없어요', '기간을 넓혀<br>새 일정표를 만들어 주세요', '', ''); return; }
+      ranges.sort((a, b) => (b.b - b.a) - (a.b - a.a) || a.d - b.d || a.a - b.a);
+      const rng = r => `${hm(M.start_min + r.a*M.step)} ~ ${hm(M.start_min + (r.b+1)*M.step)}`;
+      const top = ranges[0];
+      const missing = list.filter(p => !p.bits[top.d*K + top.a]).map(p => esc(p.n));
+      const sub = dur((top.b - top.a + 1) * M.step) + (missing.length && total > 1 ? `, ${missing.join(', ')} 님 안 됨` : '');
+      const rest = ranges.length > 1
+        ? '<ul>' + ranges.slice(1, 6).map(r => `<li>${esc(dayLabel(r.d))} ${rng(r)}<span>${dur((r.b - r.a + 1) * M.step)}</span></li>`).join('') + '</ul>'
+        : '';
+      wrap.innerHTML = card(full ? '' : 'part', label, `${esc(dayLabel(top.d))}<br>${rng(top)}`, sub, rest);
+      lastBestKey = '';
   }
 
   // 같은 날, 같은 사람 조합이 이어지는 칸끼리 묶기
