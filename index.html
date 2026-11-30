@@ -592,7 +592,7 @@ const CONFIG = {
       const r = await store.listResponses(M.id); R = r;
       if (!M.organizer) M.organizer = name;
       renderAll();
-      if (firstSave) openSheet(me.organizer ? 'share' : 'edit');
+      if (firstSave) openSheet('edit');
       else flash('저장했어요', '같은 링크에서 바로 보여요', 'ok');
     } catch (e) {
       console.error(e);
@@ -630,7 +630,9 @@ const CONFIG = {
       : '여러 명에게 한 번에 보내도 돼요. 각자 칠하고 저장하면 이 링크에 결과가 모여요.';
     $('link-url').value = url;
     $('btn-copy-edit').classList.toggle('hidden', edit || !editUrl());
-    $('sheet').showModal(); copy(url, $('btn-copy'));
+    $('btn-copy').textContent = '링크 복사'; $('btn-copy').classList.remove('done');
+    $('sheet').showModal();
+    requestAnimationFrame(() => { const i = $('link-url'); i.setSelectionRange(0, 0); i.scrollLeft = 0; });
   }
   $('btn-copy-edit').onclick = () => copy(editUrl(), $('btn-copy-edit'));
   $('btn-edit-link').onclick = () => openSheet('edit');
