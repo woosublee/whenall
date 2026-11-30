@@ -154,35 +154,16 @@ table.grid.heat td.picked::before{box-shadow:inset 0 0 0 2px var(--g900)}
 /* 토스트 */
 .toast{position:fixed;left:50%;bottom:calc(130px + env(safe-area-inset-bottom));transform:translate(-50%,8px);z-index:20;width:max-content;max-width:calc(100% - 40px);background:rgba(25,31,40,.92);color:#fff;border-radius:14px;padding:12px 18px;font-weight:500;font-size:15px;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;text-align:center}
 .toast small{display:block;font-size:13px;color:var(--g300);margin-top:2px}
+.toast .tm{display:inline-flex;align-items:center;gap:7px}
+.toast svg{flex:none}
 .toast.show{opacity:1;transform:translate(-50%,0)}
-.atoast{position:fixed;left:50%;bottom:calc(130px + env(safe-area-inset-bottom));transform:translate(-50%,8px);z-index:21;width:max-content;max-width:calc(100% - 24px);background:rgba(25,31,40,.94);color:#fff;border-radius:16px;padding:8px 8px 8px 14px;display:flex;align-items:center;gap:10px;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s}
-.atoast.show{opacity:1;transform:translate(-50%,0);pointer-events:auto}
-.at-msg{display:flex;align-items:center;gap:7px;font-size:14px;font-weight:600;white-space:nowrap}
-.at-msg svg{flex:none}
-.at-btns{display:flex;gap:6px}
-.at-btns button{border:0;border-radius:10px;background:rgba(255,255,255,.14);color:#fff;font-size:13px;font-weight:600;height:34px;padding:0 11px;white-space:nowrap;transition:background .15s}
-.at-btns button:hover{background:rgba(255,255,255,.22)}
-.at-btns button.done{background:#3182F6}
 .toast.low{bottom:calc(100px + env(safe-area-inset-bottom))}
 
-/* 바텀시트 */
-dialog{border:0;padding:0;background:none;max-width:none;max-height:none;width:100%;height:100%;margin:0}
-dialog::backdrop{background:rgba(0,0,0,.4)}
-.sheet{position:absolute;left:50%;bottom:0;transform:translateX(-50%);width:100%;max-width:600px;background:#fff;border-radius:24px 24px 0 0;padding:28px 20px calc(16px + env(safe-area-inset-bottom));animation:up .3s cubic-bezier(.2,.8,.2,1)}
-@keyframes up{from{transform:translate(-50%,40px);opacity:0}}
-.sheet h3{margin:0;font-size:22px;font-weight:700;letter-spacing:-.03em;padding-right:40px;word-break:keep-all}
-.sheet p{margin:8px 0 20px;color:var(--g600);font-size:15px;word-break:keep-all}
-.sheet input{width:100%;height:52px;padding:0 16px;border:0;border-radius:14px;background:var(--g100);font-size:14px;color:var(--g700);outline:none;margin-bottom:12px}
-.copy-btn.done{background:var(--g900)}
-.sheet-sub{display:block;margin:14px auto 0;font-size:14px;text-decoration:underline;text-underline-offset:3px}
-.sheet-x{position:absolute;top:18px;right:14px;width:40px;height:40px;border:0;border-radius:12px;background:none;color:var(--g500);display:grid;place-items:center}
-.sheet-x:hover{background:var(--g100);color:var(--g900)}
 
 @media (min-width:640px){
   body{padding:24px 0}
   .app{border-radius:24px;min-height:calc(100vh - 48px)}
   .cta{bottom:24px;border-radius:0 0 24px 24px}
-  .sheet{bottom:24px;border-radius:24px;width:calc(100% - 40px);max-width:560px}
 }
 /* PC: 시간표 왼쪽, 결과와 저장 오른쪽 */
 @media (min-width:960px){
@@ -203,17 +184,13 @@ dialog::backdrop{background:rgba(0,0,0,.4)}
   #board .cta #name-box{margin-bottom:12px}
   table.grid td{width:72px;min-width:72px;height:28px}
   table.grid tr.hour td{height:32px}
-  .toast,.toast.low,.atoast{bottom:48px}
+  .toast,.toast.low{bottom:48px}
 }
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
-<div class="atoast" id="save-toast" role="status" aria-live="polite">
-  <div class="at-msg"><svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="10" fill="#3182F6"/><path d="M5.8 10.3l2.7 2.7 5.7-5.9" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span id="at-text">저장했어요</span></div>
-  <div class="at-btns"><button id="at-share">공유 링크</button><button id="at-edit">내 수정 링크</button></div>
-</div>
 <div class="app">
 <div class="mock-bar hidden" id="mock-bar">테스트 모드예요. 이 브라우저에만 저장돼요</div>
 <header class="nav">
@@ -272,7 +249,7 @@ dialog::backdrop{background:rgba(0,0,0,.4)}
       <div class="key"><span><i style="background:var(--b500)"></i>내가 되는 시간</span><span><i style="background:var(--b100)"></i>다른 사람이 되는 시간</span></div>
       <div class="tip" id="tip-me">되는 시간을 쭉 그어 주세요. 칠한 곳에서 시작해 그으면 지워져요.</div>
       <div class="tools">
-        <button class="text-btn hidden" id="btn-edit-link">내 수정 링크</button>
+        <button class="text-btn hidden" id="btn-edit-link">수정 링크 복사</button>
         <button class="text-btn" id="btn-clear">모두 지우기</button>
         <button class="text-btn hidden" id="btn-delete">내 응답 삭제</button>
       </div>
@@ -287,22 +264,12 @@ dialog::backdrop{background:rgba(0,0,0,.4)}
 
   <div class="cta" id="board-cta">
     <div class="status" id="dock-msg"></div>
-    <div class="row"><button class="btn sub" id="btn-share">링크 공유</button><button class="btn" id="btn-save">저장하기</button></div>
+    <div class="row"><button class="btn sub" id="btn-share">공유 링크 복사</button><button class="btn" id="btn-save">저장하기</button></div>
   </div>
 </div>
 <footer class="foot">Made by Woosub Lee</footer>
 </div>
 
-<dialog id="sheet">
-  <div class="sheet" role="document">
-    <button class="sheet-x" id="btn-close" aria-label="닫기"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M4 4l10 10M14 4L4 14" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>
-    <h3 id="sheet-title">참여할 사람에게 링크를 보내 주세요</h3>
-    <p id="sheet-desc">여러 명에게 한 번에 보내도 돼요. 각자 칠하고 저장하면 이 링크에 결과가 모여요.</p>
-    <input id="link-url" readonly autofocus aria-label="공유 링크">
-    <button class="btn copy-btn" id="btn-copy">링크 복사</button>
-    <button class="text-btn sheet-sub hidden" id="btn-copy-edit">다른 기기에서 고치려면 내 수정 링크도 복사해 두세요</button>
-  </div>
-</dialog>
 
 <script>
 // Supabase 연결값. 비어 있으면 이 브라우저에만 저장하는 테스트 모드로 동작
@@ -604,7 +571,7 @@ const CONFIG = {
       const r = await store.listResponses(M.id); R = r;
       if (!M.organizer) M.organizer = name;
       renderAll();
-      saveToast();
+      toast('저장했어요', '같은 링크에서 바로 보여요', true);
     } catch (e) {
       console.error(e);
       flash('저장하지 못했어요', '인터넷 연결을 확인하고 다시 눌러 주세요', 'err');
@@ -632,53 +599,22 @@ const CONFIG = {
     if (!me.name || !me.token) return '';
     return shareUrl() + '#claim=' + b64u(new TextEncoder().encode(JSON.stringify({ name: me.name, token: me.token })));
   }
-  function openSheet(kind) {
-    const edit = kind === 'edit', url = edit ? editUrl() : shareUrl();
-    if (!url) return;
-    $('sheet-title').textContent = edit ? '내 응답 수정 링크' : '참여할 사람에게 링크를 보내 주세요';
-    $('sheet-desc').textContent = edit
-      ? '다른 기기나 브라우저에서 고치려면 이 링크로 열어 주세요. 나만 쓰는 링크라 다른 사람에게 보내면 안 돼요.'
-      : '여러 명에게 한 번에 보내도 돼요. 각자 칠하고 저장하면 이 링크에 결과가 모여요.';
-    $('link-url').value = url;
-    $('btn-copy-edit').classList.toggle('hidden', edit || !editUrl());
-    $('btn-copy').textContent = '링크 복사'; $('btn-copy').classList.remove('done');
-    $('sheet').showModal();
-    requestAnimationFrame(() => { const i = $('link-url'); i.setSelectionRange(0, 0); i.scrollLeft = 0; });
+  async function copyText(text) {
+    try { await navigator.clipboard.writeText(text); return true; }
+    catch {
+      const t = document.createElement('textarea'); t.value = text; t.setAttribute('readonly', ''); t.style.position = 'fixed'; t.style.opacity = '0';
+      document.body.appendChild(t); t.select(); const ok = document.execCommand('copy'); t.remove(); return ok;
+    }
   }
-  $('btn-copy-edit').onclick = () => copy(editUrl(), $('btn-copy-edit'));
+  $('btn-edit-link').onclick = async () => {
+    if (await copyText(editUrl())) toast('수정 링크를 복사했어요', '나만 쓰는 링크예요. 다른 사람에게 보내지 마세요', true);
+    else toast('복사하지 못했어요', '잠시 뒤 다시 눌러 주세요');
+  };
+  $('btn-share').onclick = async () => {
+    if (await copyText(shareUrl())) toast('공유 링크를 복사했어요', '참여할 사람에게 보내 주세요', true);
+    else toast('복사하지 못했어요', '잠시 뒤 다시 눌러 주세요');
+  };
 
-  // 저장 알림: 체크 + 공유 링크 복사 + 내 수정 링크 복사(누를 수 있게 6초, 누르면 조금 더)
-  let atTimer = 0;
-  function saveToast(ms = 6000) {
-    const el = $('save-toast');
-    $('at-text').textContent = '저장했어요';
-    ['at-share','at-edit'].forEach(id => $(id).classList.remove('done'));
-    $('at-share').textContent = '공유 링크'; $('at-edit').textContent = '내 수정 링크';
-    $('at-edit').classList.toggle('hidden', !editUrl());
-    el.classList.add('show');
-    clearTimeout(atTimer); atTimer = setTimeout(() => el.classList.remove('show'), ms);
-  }
-  async function atCopy(btn, text, msg) {
-    try { await navigator.clipboard.writeText(text); }
-    catch { const t = document.createElement('textarea'); t.value = text; document.body.appendChild(t); t.select(); document.execCommand('copy'); t.remove(); }
-    btn.textContent = '복사했어요'; btn.classList.add('done');
-    if (msg) $('at-text').textContent = msg;
-    clearTimeout(atTimer); atTimer = setTimeout(() => $('save-toast').classList.remove('show'), 3500);
-  }
-  $('at-share').onclick = () => atCopy($('at-share'), shareUrl(), '');
-  $('at-edit').onclick = () => atCopy($('at-edit'), editUrl(), '나만 쓰는 링크예요');
-  $('btn-edit-link').onclick = () => openSheet('edit');
-  $('btn-copy').onclick = () => copy($('link-url').value, $('btn-copy'));
-  $('btn-share').onclick = () => openSheet();
-  async function copy(text, btn) {
-    try { await navigator.clipboard.writeText(text); }
-    catch { const i = $('link-url'); i.value = text; i.select(); document.execCommand('copy'); }
-    const label = btn.textContent;
-    btn.textContent = '복사했어요'; btn.classList.add('done');
-    setTimeout(() => { btn.textContent = label === '복사했어요' ? '링크 복사' : label; btn.classList.remove('done'); }, 1600);
-  }
-  $('btn-close').onclick = () => $('sheet').close();
-  $('sheet').addEventListener('click', ev => { if (ev.target === $('sheet')) $('sheet').close(); });
   // 입력 중인 내용이 있는지(저장 안 한 칠하기, 만들기 화면의 회의명)
   function unsaved() {
     if (M && !$('board').classList.contains('hidden')) return packBits(mine) !== savedBits && (mine.some(Boolean) || !!savedBits);
@@ -698,14 +634,14 @@ const CONFIG = {
 
   // ---------- 알림과 상태 ----------
   let toastTimer = 0, liveOk = true, saving = false;
-  function toast(msg, sub) {
+  function toast(msg, sub, ok) {
     const el = $('toast');
-    el.innerHTML = esc(msg) + (sub ? `<small>${esc(sub)}</small>` : '');
+    el.innerHTML = `<span class="tm">${ok ? '<svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="10" fill="#3182F6"/><path d="M5.8 10.3l2.7 2.7 5.7-5.9" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>' : ''}${esc(msg)}</span>` + (sub ? `<small>${esc(sub)}</small>` : '');
     el.classList.toggle('low', !$('setup').classList.contains('hidden'));
     el.classList.add('show');
     clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
   }
-  const flash = (msg, sub) => toast(msg, sub);
+  const flash = (msg, sub, kind) => toast(msg, sub, kind === 'ok');
   function renderDock() {
     if (!M) return;
     const name = $('my-name').value.trim();
