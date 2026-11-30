@@ -76,7 +76,7 @@ select.box{text-align:center;text-align-last:center}
 .btn{width:100%;height:56px;border:0;border-radius:16px;background:var(--b500);color:#fff;font-size:17px;font-weight:600;transition:background .15s,transform .08s}
 .btn:hover{background:var(--b600)}
 .btn:active{transform:scale(.98)}
-.btn:disabled{opacity:.6}
+.btn:disabled{background:var(--g200);color:var(--g400);cursor:default;transform:none}
 .btn.sub{background:var(--b50);color:var(--b600)}
 .btn.sub:hover{background:var(--b100)}
 .cta .row{display:grid;grid-template-columns:1fr 1.5fr;gap:8px}
@@ -554,7 +554,7 @@ const CONFIG = {
     if (!mine.some(Boolean)) { flash('되는 시간을 한 칸 이상 칠해 주세요', '모두 안 된다면 내 응답 삭제를 눌러 주세요', 'err'); return; }
     const me = getMe(M.id);
     const token = me.token || newToken();
-    const btn = $('btn-save'); btn.disabled = true; btn.textContent = '저장 중';
+    const btn = $('btn-save'); btn.disabled = true; btn.textContent = '저장 중'; saving = true;
     try {
       const bits = packBits(mine);
       const res = await store.save(M.id, name, bits, token);
@@ -570,7 +570,7 @@ const CONFIG = {
     } catch (e) {
       console.error(e);
       flash('저장하지 못했어요', '인터넷 연결을 확인하고 다시 눌러 주세요', 'err');
-    } finally { btn.disabled = false; btn.textContent = '저장하기'; }
+    } finally { saving = false; btn.textContent = '저장하기'; renderDock(); }
   };
 
   $('btn-delete').onclick = async () => {
@@ -618,7 +618,7 @@ const CONFIG = {
   $('home').onclick = goHome;
 
   // ---------- 알림과 상태 ----------
-  let toastTimer = 0, liveOk = true;
+  let toastTimer = 0, liveOk = true, saving = false;
   function toast(msg, sub) {
     const el = $('toast');
     el.innerHTML = esc(msg) + (sub ? `<small>${esc(sub)}</small>` : '');
@@ -638,6 +638,8 @@ const CONFIG = {
     else if (dirty) t = `${dur(sel) || '0분'} 칠했어요. 저장해야 다른 사람에게 보여요`;
     else t = `${dur(sel)} 저장했어요`;
     $('dock-msg').textContent = t;
+    // 저장하기는 실제로 바뀐 칸이 있을 때만
+    if (!saving) $('btn-save').disabled = !(dirty && mine.some(Boolean));
     const me = getMe(M.id);
     $('btn-delete').classList.toggle('hidden', !(me.name && R.some(x => x.name === me.name)));
     $('tip-me').classList.toggle('hidden', !!savedBits);
