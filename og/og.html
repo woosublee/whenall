@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+*{box-sizing:border-box;margin:0}
+html,body{width:1200px;height:630px;overflow:hidden}
+body{background:#F4F6F3;color:#16223A;font-family:"Pretendard Variable",Pretendard,sans-serif;display:flex;align-items:center;padding:0 80px;gap:64px}
+.left{flex:1}
+.brand{display:flex;align-items:center;gap:14px;font-weight:800;font-size:34px;letter-spacing:-.02em}
+.brand i{width:40px;height:40px;border-radius:10px;background:#16223A;position:relative;display:inline-block}
+.brand i::after{content:"";position:absolute;left:9px;right:9px;bottom:9px;height:9px;border-radius:3px;background:#FFE066}
+h1{margin-top:56px;font-size:76px;line-height:1.14;font-weight:800;letter-spacing:-.045em}
+p{margin-top:28px;font-size:28px;color:#4A5568;font-weight:500;letter-spacing:-.02em}
+.grid{background:#fff;border-radius:28px;padding:28px;display:grid;grid-template-columns:repeat(5,64px);gap:6px}
+.grid b{font-size:18px;color:#8A93A3;text-align:center;font-weight:700;padding-bottom:6px}
+.grid span{height:30px;border-radius:5px;background:#EEF1F4}
+.grid span.a{background:#2F5BEA}
+.grid span.y{background:#FFE066}
+</style>
+</head>
+<body>
+  <div class="left">
+    <div class="brand"><i></i>WhenAll</div>
+    <h1>링크 하나로<br>회의 시간 맞추기</h1>
+    <p>각자 되는 시간을 칠하면 겹치는 시간이 바로 보여요</p>
+  </div>
+  <div class="grid" id="g"></div>
+<script>
+const days = ['월','화','수','목','금'];
+// 행 8개: a=내가 되는 시간, y=모두 되는 시간
+const rows = [
+  '.a...', '.a.a.', 'yyy.a', 'yyy.a', 'a.a..', 'a.a.a', '....a', '.a...'
+];
+const g = document.getElementById('g');
+g.innerHTML = days.map(d => `<b>${d}</b>`).join('') +
+  rows.map(r => [...r].map(c => `<span class="${c === 'a' ? 'a' : c === 'y' ? 'y' : ''}"></span>`).join('')).join('');
+</script>
+</body>
+</html>
