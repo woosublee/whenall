@@ -131,9 +131,10 @@ table.grid tbody tr:first-child td:nth-child(2){border-top-left-radius:0}
 table.grid.edit td{cursor:pointer;touch-action:none;transition:background .06s}
 table.grid.edit td:hover{background:#DFE5F0}
 table.grid.edit td.on{background:var(--mine)}
-table.grid.heat td.all{border-top-color:transparent}
 table.grid.edit td.on:hover{background:var(--mine-deep)}
-table.grid.heat td{cursor:pointer}
+table.grid.heat td{cursor:pointer;border-top-width:2px}
+table.grid.heat tr.hour td{border-top-width:3px}
+table.grid.heat tbody tr:first-child td{border-top-width:0}
 table.grid.heat td.all{background:var(--marker)!important}
 table.grid.heat td.picked{box-shadow:inset 0 0 0 3px var(--ink)}
 .grid-foot{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-top:16px;font-size:14px;color:var(--ink-2)}
