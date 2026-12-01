@@ -97,12 +97,12 @@ select.box{text-align:center;text-align-last:center}
 .who .live.off{color:var(--red)}
 
 /* 결과 카드 */
-.best{margin:24px 20px 0;background:var(--b50);border-radius:20px;padding:20px}
+.best{margin:24px 20px 0;background:var(--b50);border-radius:20px;padding:20px;container-type:inline-size}
 .best small{display:block;font-size:14px;color:var(--b600);font-weight:600}
-.best strong{display:block;white-space:nowrap;font-size:24px;line-height:1.35;font-weight:700;margin-top:6px;letter-spacing:-.03em}
+.best strong{display:block;white-space:nowrap;font-size:clamp(17px,7.9cqi,24px);line-height:1.35;font-weight:700;margin-top:6px;letter-spacing:-.03em}
 .best em{font-style:normal;display:block;font-size:14px;color:var(--g600);margin-top:4px}
-.best ul{list-style:none;padding:14px 0 0;margin:14px 0 0;border-top:1px solid var(--b100);display:grid;gap:8px}
-.best li{display:flex;justify-content:space-between;gap:12px;font-size:15px;font-weight:600;color:var(--g800)}
+.best ul{list-style:none;padding:14px 0 0;margin:14px 0 0;border-top:1px solid var(--b100);display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
+.best li{display:flex;justify-content:space-between;gap:10px;font-size:clamp(13px,5.6cqi,15px);font-weight:600;color:var(--g800)}
 .best li b{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 .best li span{color:var(--g500);font-weight:500;flex:none;white-space:nowrap}
 .best.part{background:var(--g50)}
@@ -760,7 +760,7 @@ const CONFIG = {
       const rest = ranges.length > 1
         ? '<ul>' + ranges.slice(1, 6).map(r => `<li><b>${esc(dayLabel(r.d))}&nbsp; ${rng(r)}</b><span>${dur((r.b - r.a + 1) * M.step)}</span></li>`).join('') + '</ul>'
         : '';
-      wrap.innerHTML = card(full ? '' : 'part', label, `${esc(dayLabel(top.d))}<br>${rng(top)}`, sub, rest);
+      wrap.innerHTML = card(full ? '' : 'part', label, `${esc(dayLabel(top.d))}&nbsp; ${rng(top)}`, sub, rest);
       lastBestKey = '';
   }
 
