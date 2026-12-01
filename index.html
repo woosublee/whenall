@@ -142,6 +142,10 @@ table.grid.edit td.on::before{background:var(--b500)}
 table.grid.heat td{cursor:pointer}
 table.grid.heat td.all::before{background:var(--b500)}
 table.grid.heat td.picked::before{box-shadow:inset 0 0 0 2px var(--g900)}
+.pick{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 -20px 12px;padding:0 20px}
+.pick::-webkit-scrollbar{display:none}
+.pick button{flex:none;border:0;font:inherit;font-size:14px;font-weight:600;color:var(--g700);background:var(--g100);border-radius:999px;padding:7px 14px;cursor:pointer}
+.pick button[aria-pressed="true"]{background:var(--g900);color:#fff}
 .key{display:flex;gap:16px;flex-wrap:wrap;margin-top:12px;font-size:13px;color:var(--g600)}
 .key span{display:inline-flex;align-items:center;gap:6px}
 .key i{display:inline-block;width:12px;height:12px;border-radius:4px}
@@ -247,7 +251,7 @@ table.grid.heat td.picked::before{box-shadow:inset 0 0 0 2px var(--g900)}
         <p class="note hidden" id="name-note"></p>
       </div>
       <div class="scroller"><table class="grid edit" id="grid-mine"></table></div>
-      <div class="key"><span><i style="background:var(--b500)"></i>내가 되는 시간</span><span><i style="background:var(--b100)"></i>다른 사람이 되는 시간</span></div>
+      <div class="key"><span><i style="background:var(--b500)"></i>내가 되는 시간</span></div>
       <div class="tip" id="tip-me">되는 시간을 쭉 그어 주세요. 칠한 곳에서 시작해 그으면 지워져요.</div>
       <div class="tools">
         <button class="text-btn hidden" id="btn-edit-link">수정 링크 복사</button>
@@ -257,6 +261,7 @@ table.grid.heat td.picked::before{box-shadow:inset 0 0 0 2px var(--g900)}
     </div>
 
     <div id="pane-all" class="hidden">
+      <div class="pick" id="pick-who"></div>
       <div class="scroller"><table class="grid heat" id="grid-heat"></table></div>
       <div class="key" id="heat-key"></div>
       <div class="tip" id="detail"></div>
@@ -290,7 +295,7 @@ const CONFIG = {
   let K = 0, N = 0;
   let mine = [];
   let savedBits = null;  // 서버에 저장된 내 칸(비교용)
-  let pickedCell = -1;
+  let pickedCell = -1, viewWho = '';
   let step = 30;
   let lastBestKey = '';
   let pollTimer = 0;
@@ -708,22 +713,23 @@ const CONFIG = {
     const max = Math.max(0, ...cnt);
 
     const lv = (c, t) => !c ? '' : c / Math.max(t, 1) <= 1/3 ? 'l1' : c / Math.max(t, 1) <= 2/3 ? 'l2' : 'l3';
+    // 전체 보기: 전체 또는 한 사람만
+    const one = viewWho && list.find(p => (p.me ? '@me' : 'n:' + p.n) === viewWho);
+    if (!one) viewWho = '';
+    $('pick-who').innerHTML = total
+      ? [['', '전체']].concat(list.map(p => [p.me ? '@me' : 'n:' + p.n, p.me ? `${p.n}(나)` : p.n]))
+          .map(([k, t]) => `<button type="button" data-k="${esc(k)}" aria-pressed="${k === viewWho}">${esc(t)}</button>`).join('')
+      : '';
     $('grid-heat').querySelectorAll('td').forEach(td => {
       const i = +td.dataset.i, c = cnt[i];
       const all = total > 1 && c === total;
-      td.className = all ? 'all' : lv(c, total);
+      td.className = one ? (one.bits[i] ? 'all' : '') : all ? 'all' : lv(c, total);
       td.classList.toggle('picked', i === pickedCell);
       td.title = c ? `${c}/${total}명 가능` : '';
     });
-    // 내 표에는 다른 사람이 되는 시간을 옅게
-    const others = list.filter(p => !p.me), oc = others.length;
-    gm.querySelectorAll('td').forEach(td => {
-      const i = +td.dataset.i;
-      let c = 0; others.forEach(p => { if (p.bits[i]) c++; });
-      td.classList.remove('l1','l2','l3');
-      if (c) td.classList.add(lv(c, oc));
-    });
-    $('heat-key').innerHTML = total
+    $('heat-key').innerHTML = one
+      ? `<span><i style="background:var(--b500)"></i>${esc(one.n)} 님이 되는 시간</span>`
+      : total
       ? `<span><i style="background:var(--b100)"></i>일부 돼요</span>` + (total > 1 ? `<span><i style="background:var(--b500)"></i>모두 돼요</span>` : '')
       : '';
 
@@ -779,6 +785,10 @@ const CONFIG = {
     return out;
   }
 
+  $('pick-who').addEventListener('click', ev => {
+    const b = ev.target.closest('button'); if (!b) return;
+    viewWho = b.dataset.k; renderAll();
+  });
   $('grid-heat').addEventListener('click', ev => {
     const i = cellIdx(ev.target, $('grid-heat')); if (i < 0) return;
     pickedCell = pickedCell === i ? -1 : i;
