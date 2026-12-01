@@ -99,11 +99,12 @@ select.box{text-align:center;text-align-last:center}
 /* 결과 카드 */
 .best{margin:24px 20px 0;background:var(--b50);border-radius:20px;padding:20px}
 .best small{display:block;font-size:14px;color:var(--b600);font-weight:600}
-.best strong{display:block;font-size:24px;line-height:1.35;font-weight:700;margin-top:6px;letter-spacing:-.03em}
+.best strong{display:block;white-space:nowrap;font-size:24px;line-height:1.35;font-weight:700;margin-top:6px;letter-spacing:-.03em}
 .best em{font-style:normal;display:block;font-size:14px;color:var(--g600);margin-top:4px}
 .best ul{list-style:none;padding:14px 0 0;margin:14px 0 0;border-top:1px solid var(--b100);display:grid;gap:8px}
 .best li{display:flex;justify-content:space-between;gap:12px;font-size:15px;font-weight:600;color:var(--g800)}
-.best li span{color:var(--g500);font-weight:500;flex:none}
+.best li b{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.best li span{color:var(--g500);font-weight:500;flex:none;white-space:nowrap}
 .best.part{background:var(--g50)}
 .best.part small{color:var(--g700)}
 .best.part ul{border-color:var(--g200)}
@@ -282,7 +283,6 @@ const CONFIG = {
 (() => {
   const $ = id => document.getElementById(id);
   const DOW = ['일','월','화','수','목','금','토'];
-  const DOWL = ['일요일','월요일','화요일','수요일','목요일','금요일','토요일'];
   const POLL_MS = 8000;
 
   let M = null;          // 회의 {id,title,start_date,days,start_min,end_min,step,organizer}
@@ -358,7 +358,7 @@ const CONFIG = {
   const ymd = t => new Date(t).toISOString().slice(0,10);
   const dayInfo = i => { const d = new Date(parseYMD(M.start_date) + M.days[i] * 864e5); return { y: d.getUTCFullYear(), m: d.getUTCMonth()+1, d: d.getUTCDate(), w: d.getUTCDay() }; };
   const hm = min => String(Math.floor(min/60)).padStart(2,'0') + ':' + String(min%60).padStart(2,'0');
-  const dayLabel = i => { const x = dayInfo(i); return `${x.m}월 ${x.d}일 ${DOWL[x.w]}`; };
+  const dayLabel = i => { const x = dayInfo(i); return `${x.m}월 ${x.d}일 (${DOW[x.w]})`; };
   const dur = m => (m >= 60 ? Math.floor(m/60) + '시간' : '') + (m % 60 ? (m >= 60 ? ' ' : '') + (m % 60) + '분' : '');
   const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const now = new Date();
@@ -758,7 +758,7 @@ const CONFIG = {
       const missing = list.filter(p => !p.bits[top.d*K + top.a]).map(p => esc(p.n));
       const sub = dur((top.b - top.a + 1) * M.step) + (missing.length && total > 1 ? `, ${missing.join(', ')} 님 안 됨` : '');
       const rest = ranges.length > 1
-        ? '<ul>' + ranges.slice(1, 6).map(r => `<li>${esc(dayLabel(r.d))} ${rng(r)}<span>${dur((r.b - r.a + 1) * M.step)}</span></li>`).join('') + '</ul>'
+        ? '<ul>' + ranges.slice(1, 6).map(r => `<li><b>${esc(dayLabel(r.d))}&nbsp; ${rng(r)}</b><span>${dur((r.b - r.a + 1) * M.step)}</span></li>`).join('') + '</ul>'
         : '';
       wrap.innerHTML = card(full ? '' : 'part', label, `${esc(dayLabel(top.d))}<br>${rng(top)}`, sub, rest);
       lastBestKey = '';
