@@ -7,7 +7,7 @@ create table if not exists public.meetings (
   days        smallint[] not null check (array_length(days, 1) between 1 and 31),
   start_min   smallint not null check (start_min between 0 and 1440),
   end_min     smallint not null check (end_min between 0 and 1440),
-  step        smallint not null check (step in (30, 60)),
+  step        smallint not null check (step in (30, 60, 1440)),   -- 1440 = 날짜 단위(하루 한 칸)
   organizer   text,
   created_at  timestamptz not null default now(),
   check (end_min > start_min)
@@ -21,6 +21,10 @@ create table if not exists public.responses (
   updated_at  timestamptz not null default now(),
   primary key (meeting_id, name)
 );
+
+-- 이미 만든 표에도 날짜 단위를 허용
+alter table public.meetings drop constraint if exists meetings_step_check;
+alter table public.meetings add constraint meetings_step_check check (step in (30, 60, 1440));
 
 alter table public.meetings  enable row level security;
 alter table public.responses enable row level security;

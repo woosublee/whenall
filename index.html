@@ -52,6 +52,11 @@ button{cursor:pointer}
 /* 만들기 */
 .q{padding:16px 20px 0}
 .q h1{margin:0;font-size:26px;line-height:1.38;font-weight:700;letter-spacing:-.03em}
+.flip{display:inline-block;white-space:nowrap;color:var(--b500);transform-origin:50% 50%;backface-visibility:hidden}
+.flip.out{animation:flip-out .24s ease-in forwards}
+.flip.in{animation:flip-in .3s cubic-bezier(.2,.7,.3,1)}
+@keyframes flip-out{to{transform:perspective(400px) translateY(-40%) rotateX(90deg);opacity:0}}
+@keyframes flip-in{from{transform:perspective(400px) translateY(40%) rotateX(-90deg);opacity:0}}
 .field{padding:0 20px;margin-top:32px}
 .field>label:not(.opt),.field>.lb{display:block;font-size:14px;color:var(--g600);font-weight:500;margin-bottom:8px}
 .txt{width:100%;border:0;border-bottom:2px solid var(--g200);font-size:22px;font-weight:600;padding:6px 0 10px;outline:none;background:none;border-radius:0;transition:border-color .15s}
@@ -69,7 +74,7 @@ select.box{text-align:center;text-align-last:center}
 .opt input::after{content:"";position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.15);transition:transform .2s}
 .opt input:checked{background:var(--b500)}
 .opt input:checked::after{transform:translateX(16px)}
-.seg{display:grid;grid-template-columns:1fr 1fr;background:var(--g100);border-radius:12px;padding:4px;margin-top:10px}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);background:var(--g100);border-radius:12px;padding:4px;margin-top:10px}
 .seg button{border:0;background:none;height:40px;border-radius:9px;font-weight:600;color:var(--g600);font-size:15px;transition:background .15s,color .15s}
 .seg button[aria-pressed=true],.seg button.on{background:#fff;color:var(--g900);box-shadow:0 1px 3px rgba(0,0,0,.08)}
 .err{color:var(--red);font-weight:500;font-size:14px;min-height:1.4em;margin:16px 20px 0}
@@ -138,10 +143,21 @@ table.grid td.l1::before{background:var(--b50)} table.grid td.l2::before{backgro
 table.grid td{touch-action:manipulation;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
 table.grid.edit td{cursor:pointer}
 table.grid.edit td.on::before{background:var(--b500)}
-@media (hover:hover){table.grid.edit td:hover::before{box-shadow:inset 0 0 0 2px var(--b200)} table.grid.edit td.on:hover::before{background:var(--b600);box-shadow:none}}
+@media (hover:hover){table.grid.edit td:not(.off):hover::before{box-shadow:inset 0 0 0 2px var(--b200)} table.grid.edit td.on:hover::before{background:var(--b600);box-shadow:none}}
 table.grid.heat td{cursor:pointer}
 table.grid.heat td.all::before{background:var(--b500)}
 table.grid.heat td.picked::before{box-shadow:inset 0 0 0 2px var(--g900)}
+/* 날짜 단위: 7칸 달력 */
+table.grid.cal{table-layout:fixed;width:calc(100% + 8px)}
+.scroller:has(.cal){overflow:hidden}
+table.grid.cal thead th{font-size:13px}
+table.grid.cal td{min-width:0;height:48px;text-align:center;vertical-align:middle}
+table.grid.cal td span{position:relative;font-size:15px;font-weight:600;font-variant-numeric:tabular-nums;pointer-events:none}
+table.grid.cal td.off{cursor:default}
+table.grid.cal td.off::before{background:none}
+table.grid.cal td.off span{color:var(--g300);font-weight:500}
+table.grid.cal td:not(.off) span.today{color:var(--b500)}
+table.grid.cal td.on span,table.grid.cal td.all span,table.grid.cal td.on span.today,table.grid.cal td.all span.today{color:#fff}
 .pick{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 -20px 12px;padding:0 20px}
 .pick::-webkit-scrollbar{display:none}
 .pick button{flex:none;border:0;font:inherit;font-size:14px;font-weight:600;color:var(--g700);background:var(--g100);border-radius:999px;padding:7px 14px;cursor:pointer}
@@ -189,6 +205,7 @@ table.grid.heat td.picked::before{box-shadow:inset 0 0 0 2px var(--g900)}
   #board .cta #name-box{margin-bottom:12px}
   table.grid td{width:72px;min-width:72px;height:28px}
   table.grid tr.hour td{height:32px}
+  table.grid.cal td{width:72px;min-width:0;height:56px}
   .toast,.toast.low{bottom:48px}
 }
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -207,10 +224,10 @@ table.grid.heat td.picked::before{box-shadow:inset 0 0 0 2px var(--g900)}
 
 <!-- 만들기 -->
 <div id="setup" class="hidden">
-  <div class="q"><h1>어떤 회의 시간을<br>맞춰 볼까요?</h1></div>
+  <div class="q"><h1 aria-label="어떤 회의 시간을 맞춰 볼까요?">어떤 <span class="flip" id="flip" aria-hidden="true">회의 시간을</span><br>맞춰 볼까요?</h1></div>
   <div class="field">
-    <label for="s-title">회의명</label>
-    <input class="txt" id="s-title" placeholder="회의명을 입력해 보세요" maxlength="60" autocomplete="off">
+    <label for="s-title">일정 이름</label>
+    <input class="txt" id="s-title" placeholder="일정 이름을 입력해 보세요" maxlength="60" autocomplete="off">
   </div>
   <div class="field">
     <span class="lb">날짜</span>
@@ -218,11 +235,12 @@ table.grid.heat td.picked::before{box-shadow:inset 0 0 0 2px var(--g900)}
     <label class="opt">주말은 빼기<input type="checkbox" id="s-noweekend" checked></label>
   </div>
   <div class="field">
-    <span class="lb">시간</span>
-    <div class="pair"><select class="box" id="s-from" aria-label="시작 시각"></select><em>~</em><select class="box" id="s-to" aria-label="끝 시각"></select></div>
+    <span class="lb" id="s-time-lb">시간</span>
+    <div class="pair" id="s-time"><select class="box" id="s-from" aria-label="시작 시각"></select><em>~</em><select class="box" id="s-to" aria-label="끝 시각"></select></div>
     <div class="seg" id="s-step" role="group" aria-label="칸 단위">
       <button type="button" data-v="30" aria-pressed="true">30분 단위</button>
       <button type="button" data-v="60" aria-pressed="false">1시간 단위</button>
+      <button type="button" data-v="1440" aria-pressed="false">날짜 단위</button>
     </div>
   </div>
   <p class="err" id="setup-err"></p>
@@ -251,7 +269,7 @@ table.grid.heat td.picked::before{box-shadow:inset 0 0 0 2px var(--g900)}
         <p class="note hidden" id="name-note"></p>
       </div>
       <div class="scroller"><table class="grid edit" id="grid-mine"></table></div>
-      <div class="key"><span><i style="background:var(--b500)"></i>내가 되는 시간</span></div>
+      <div class="key"><span><i style="background:var(--b500)"></i><b id="key-me" style="font-weight:inherit">내가 되는 시간</b></span></div>
       <div class="tip" id="tip-me">되는 시간을 쭉 그어 주세요. 칠한 곳에서 시작해 그으면 지워져요.</div>
       <div class="tools">
         <button class="text-btn hidden" id="btn-edit-link">수정 링크 복사</button>
@@ -292,6 +310,8 @@ const CONFIG = {
 
   let M = null;          // 회의 {id,title,start_date,days,start_min,end_min,step,organizer}
   let R = [];            // 응답 [{name,bits,updated_at}]
+  const DAY = 1440;      // 날짜 단위: 하루가 한 칸(step 1440, K = 1)
+  const isDay = () => M.step === DAY;
   let K = 0, N = 0;
   let mine = [];
   let savedBits = null;  // 서버에 저장된 내 칸(비교용)
@@ -365,6 +385,9 @@ const CONFIG = {
   const hm = min => String(Math.floor(min/60)).padStart(2,'0') + ':' + String(min%60).padStart(2,'0');
   const dayLabel = i => { const x = dayInfo(i); return `${x.m}월 ${x.d}일 (${DOW[x.w]})`; };
   const dur = m => (m >= 60 ? Math.floor(m/60) + '시간' : '') + (m % 60 ? (m >= 60 ? ' ' : '') + (m % 60) + '분' : '');
+  const unit = () => isDay() ? '날' : '시간';
+  const amount = n => isDay() ? n + '일' : (dur(n * M.step) || '0분'); // 칸 수를 길이로
+  const cellLabel = (d, a, b) => dayLabel(d) + (isDay() ? '' : `&nbsp; ${hm(M.start_min + a*M.step)} ~ ${hm(M.start_min + (b+1)*M.step)}`);
   const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const now = new Date();
   const todayYMD = ymd(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()));
@@ -384,7 +407,33 @@ const CONFIG = {
     const b = ev.target.closest('button'); if (!b) return;
     step = +b.dataset.v;
     $('s-step').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b));
+    $('s-time').classList.toggle('hidden', step === DAY);
+    $('s-time-lb').textContent = step === DAY ? '단위' : '시간';
+    applyDefaults();
   });
+  // 단위별 기본 기간과 주말 빼기. 직접 고친 값은 덮어쓰지 않음
+  const touched = { period: false, weekend: false };
+  ['s-start','s-end'].forEach(id => $(id).addEventListener('change', () => { touched.period = true; }));
+  $('s-noweekend').addEventListener('change', () => { touched.weekend = true; });
+  function applyDefaults() {
+    const day = step === DAY, t = parseYMD(todayYMD), w = new Date(t).getUTCDay();
+    // 시간 단위: 이번 주 월~금(주말에 열면 다음 주). 날짜 단위: 오늘부터 4주
+    const from = day ? t : t + (w === 6 ? 2 : w === 0 ? 1 : 1 - w) * 864e5;
+    if (!touched.period) { $('s-start').value = ymd(from); $('s-end').value = ymd(from + (day ? 27 : 4) * 864e5); }
+    if (!touched.weekend) $('s-noweekend').checked = !day;
+  }
+  // 제목 낱말 플립(동작 줄이기 설정이면 멈춤)
+  const FLIP = ['회의 시간을', '모임 날짜를', '약속 시간을', '스터디 시간을'];
+  const calm = matchMedia('(prefers-reduced-motion:reduce)');
+  let flipN = 0;
+  setInterval(() => {
+    const el = $('flip');
+    if (document.hidden || $('setup').classList.contains('hidden')) return;
+    if (calm.matches) { flipN = 0; el.className = 'flip'; el.textContent = FLIP[0]; return; }
+    flipN = (flipN + 1) % FLIP.length;
+    el.className = 'flip out';
+    setTimeout(() => { el.textContent = FLIP[flipN]; el.className = 'flip in'; }, 240);
+  }, 2500);
   function showSetup(msg) {
     M = null; stopPoll(); curUrl = location.href;
     show('setup');
@@ -394,7 +443,7 @@ const CONFIG = {
   $('btn-create').onclick = async () => {
     const err = $('setup-err'); err.textContent = '';
     const title = $('s-title').value.trim();
-    if (!title) { toast('회의명을 입력해 주세요'); $('s-title').focus(); return; }
+    if (!title) { toast('일정 이름을 입력해 주세요'); $('s-title').focus(); return; }
     const a = $('s-start').value, b = $('s-end').value;
     if (!a || !b) return err.textContent = '시작일과 종료일을 골라 주세요.';
     const ta = parseYMD(a), tb = parseYMD(b);
@@ -407,7 +456,7 @@ const CONFIG = {
     }
     if (!days.length) return err.textContent = '주말을 빼면 남는 날이 없어요. 기간을 늘려 주세요.';
     if (days.length > 31) return err.textContent = '후보 날짜는 31일까지만 고를 수 있어요.';
-    const s = +$('s-from').value, e = +$('s-to').value;
+    const s = step === DAY ? 0 : +$('s-from').value, e = step === DAY ? DAY : +$('s-to').value;
     if (e <= s) return err.textContent = '끝나는 시각을 시작 시각보다 늦게 골라 주세요.';
     if ((e - s) % step) return err.textContent = '1시간 칸으로 나누려면 정시로 맞춰 주세요.';
     const m = { id: newId(), title, start_date: a, days, start_min: s, end_min: e, step };
@@ -439,7 +488,10 @@ const CONFIG = {
     $('title').textContent = M.title;
     document.title = M.title + ' | WhenAll';
     const f = dayInfo(0), l = dayInfo(M.days.length - 1);
-    $('when').textContent = `${f.m}월 ${f.d}일 ~ ${l.m}월 ${l.d}일 중 ${M.days.length}일, ${hm(M.start_min)} ~ ${hm(M.end_min)}`;
+    $('when').textContent = `${f.m}월 ${f.d}일 ~ ${l.m}월 ${l.d}일 중 ${M.days.length}일` + (isDay() ? '' : `, ${hm(M.start_min)} ~ ${hm(M.end_min)}`);
+    $('tab').querySelector('[data-m=me]').textContent = isDay() ? '내 날짜 입력' : '내 시간 입력';
+    $('key-me').textContent = `내가 되는 ${unit()}`;
+    $('tip-me').textContent = isDay() ? '되는 날을 누르거나 쭉 그어 주세요. 칠한 곳에서 시작해 그으면 지워져요.' : '되는 시간을 쭉 그어 주세요. 칠한 곳에서 시작해 그으면 지워져요.';
     setMode('me');
     buildGrid($('grid-mine')); buildGrid($('grid-heat'));
     const me = getMe(M.id);
@@ -453,7 +505,25 @@ const CONFIG = {
     startPoll();
   }
 
+  // 달력 칸 위치(일요일 시작, 첫 후보 날짜가 있는 주가 첫 줄)
+  const calPos = i => M.days[i] - M.days[0] + dayInfo(0).w;
+  function buildCal(tbl) {
+    const at = new Map(M.days.map((_, i) => [calPos(i), i]));
+    const t0 = parseYMD(M.start_date) + (M.days[0] - dayInfo(0).w) * 864e5;
+    const rows = Math.floor(calPos(M.days.length - 1) / 7) + 1;
+    let h = '<thead><tr>' + DOW.map(w => `<th>${w}</th>`).join('') + '</tr></thead><tbody>';
+    for (let p = 0; p < rows * 7; p++) {
+      const t = t0 + p * 864e5, x = new Date(t), d = x.getUTCDate();
+      const text = p === 0 || d === 1 ? `${x.getUTCMonth() + 1}/${d}` : d;
+      if (p % 7 === 0) h += '<tr>';
+      h += (at.has(p) ? `<td data-i="${at.get(p)}">` : '<td class="off">') + `<span class="${ymd(t) === todayYMD ? 'today' : ''}">${text}</span></td>`;
+      if (p % 7 === 6) h += '</tr>';
+    }
+    tbl.innerHTML = h + '</tbody>';
+  }
   function buildGrid(tbl) {
+    tbl.classList.toggle('cal', isDay());
+    if (isDay()) return buildCal(tbl);
     let h = '<thead><tr><th></th>';
     let prevM = -1;
     for (let d = 0; d < M.days.length; d++) {
@@ -531,15 +601,16 @@ const CONFIG = {
   function paintTo(i) {
     if (i < 0 || i === lastIdx) return;
     lastIdx = i;
-    const d0 = Math.min(Math.floor(anchor / K), Math.floor(i / K)), d1 = Math.max(Math.floor(anchor / K), Math.floor(i / K));
-    const k0 = Math.min(anchor % K, i % K), k1 = Math.max(anchor % K, i % K);
+    const pos = j => isDay() ? [calPos(j) % 7, Math.floor(calPos(j) / 7)] : [Math.floor(j / K), j % K];
+    const [ax, ay] = pos(anchor), [bx, by] = pos(i);
+    const x0 = Math.min(ax, bx), x1 = Math.max(ax, bx), y0 = Math.min(ay, by), y1 = Math.max(ay, by);
     for (let j = 0; j < N; j++) {
-      const d = Math.floor(j / K), k = j % K;
-      const v = (d >= d0 && d <= d1 && k >= k0 && k <= k1) ? paintVal : base[j];
+      const [x, y] = pos(j);
+      const v = (x >= x0 && x <= x1 && y >= y0 && y <= y1) ? paintVal : base[j];
       if (mine[j] !== v) { mine[j] = v; gm.querySelector(`td[data-i="${j}"]`).classList.toggle('on', !!v); }
     }
   }
-  function paintMine() { gm.querySelectorAll('td').forEach(td => td.classList.toggle('on', !!mine[+td.dataset.i])); }
+  function paintMine() { gm.querySelectorAll('td[data-i]').forEach(td => td.classList.toggle('on', !!mine[+td.dataset.i])); }
 
   $('my-name').addEventListener('input', () => renderDock());
   $('my-name').addEventListener('change', () => {
@@ -561,8 +632,8 @@ const CONFIG = {
   // ---------- 저장 ----------
   $('btn-save').onclick = async () => {
     const name = $('my-name').value.trim();
-    if (!name) { flash('이름을 먼저 써 주세요', '누구 시간인지 알 수 있게 써 주세요', 'err'); $('my-name').focus(); return; }
-    if (!mine.some(Boolean)) { flash('되는 시간을 한 칸 이상 칠해 주세요', '모두 안 된다면 내 응답 삭제를 눌러 주세요', 'err'); return; }
+    if (!name) { flash('이름을 먼저 써 주세요', `누구 ${isDay() ? '응답' : '시간'}인지 알 수 있게 써 주세요`, 'err'); $('my-name').focus(); return; }
+    if (!mine.some(Boolean)) { flash(isDay() ? '되는 날을 하루 이상 칠해 주세요' : '되는 시간을 한 칸 이상 칠해 주세요', '모두 안 된다면 내 응답 삭제를 눌러 주세요', 'err'); return; }
     const me = getMe(M.id);
     const token = me.token || newToken();
     const btn = $('btn-save'); btn.disabled = true; btn.textContent = '저장 중'; saving = true;
@@ -620,7 +691,7 @@ const CONFIG = {
     else toast('복사하지 못했어요', '잠시 뒤 다시 눌러 주세요');
   };
 
-  // 입력 중인 내용이 있는지(저장 안 한 칠하기, 만들기 화면의 회의명)
+  // 입력 중인 내용이 있는지(저장 안 한 칠하기, 만들기 화면의 일정 이름)
   function unsaved() {
     if (M && !$('board').classList.contains('hidden')) return packBits(mine) !== savedBits && (mine.some(Boolean) || !!savedBits);
     if (!$('setup').classList.contains('hidden')) return !!$('s-title').value.trim();
@@ -650,13 +721,13 @@ const CONFIG = {
   function renderDock() {
     if (!M) return;
     const name = $('my-name').value.trim();
-    const sel = mine.filter(Boolean).length * M.step;
+    const sel = mine.filter(Boolean).length;
     const dirty = packBits(mine) !== savedBits;
     let t;
     if (!liveOk) t = '연결이 끊겨 새로고침을 멈췄어요';
-    else if (!sel && !savedBits) t = name ? '되는 시간을 칠해 주세요' : '이름을 쓰고 되는 시간을 칠해 주세요';
-    else if (dirty) t = `${dur(sel) || '0분'} 칠했어요. 저장해야 다른 사람에게 보여요`;
-    else t = `${dur(sel)} 저장했어요`;
+    else if (!sel && !savedBits) t = `${name ? '' : '이름을 쓰고 '}되는 ${unit()}을 칠해 주세요`;
+    else if (dirty) t = `${amount(sel)} 칠했어요. 저장해야 다른 사람에게 보여요`;
+    else t = `${amount(sel)} 저장했어요`;
     $('dock-msg').textContent = t;
     // 저장하기는 실제로 바뀐 칸이 있을 때만
     if (!saving) $('btn-save').disabled = !(dirty && mine.some(Boolean));
@@ -720,7 +791,7 @@ const CONFIG = {
       ? [['', '전체']].concat(list.map(p => [p.me ? '@me' : 'n:' + p.n, p.me ? `${p.n}(나)` : p.n]))
           .map(([k, t]) => `<button type="button" data-k="${esc(k)}" aria-pressed="${k === viewWho}">${esc(t)}</button>`).join('')
       : '';
-    $('grid-heat').querySelectorAll('td').forEach(td => {
+    $('grid-heat').querySelectorAll('td[data-i]').forEach(td => {
       const i = +td.dataset.i, c = cnt[i];
       const all = total > 1 && c === total;
       td.className = one ? (one.bits[i] ? 'all' : '') : all ? 'all' : lv(c, total);
@@ -728,7 +799,7 @@ const CONFIG = {
       td.title = c ? `${c}/${total}명 가능` : '';
     });
     $('heat-key').innerHTML = one
-      ? `<span><i style="background:var(--b500)"></i>${esc(one.n)} 님이 되는 시간</span>`
+      ? `<span><i style="background:var(--b500)"></i>${esc(one.n)} 님이 되는 ${unit()}</span>`
       : total
       ? `<span><i style="background:var(--b100)"></i>일부 돼요</span>` + (total > 1 ? `<span><i style="background:var(--b500)"></i>모두 돼요</span>` : '')
       : '';
@@ -746,7 +817,7 @@ const CONFIG = {
       const wrap = $('best-wrap');
       const card = (cls, label, main, sub, rest) => `<div class="best ${cls}"><small>${label}</small><strong>${main}</strong>${sub ? `<em>${sub}</em>` : ''}${rest}</div>`;
       if (!total) {
-        wrap.innerHTML = card('empty', '아직 입력한 사람이 없어요', '되는 시간을 칠하고<br>링크를 보내 주세요', '', '');
+        wrap.innerHTML = card('empty', '아직 입력한 사람이 없어요', `되는 ${unit()}을 칠하고<br>링크를 보내 주세요`, '', '');
         return;
       }
       let need = total, full = total > 1, ranges = findRanges(cnt, total, key), label;
@@ -757,16 +828,15 @@ const CONFIG = {
         ranges = max ? findRanges(cnt, max, key) : [];
         label = max ? `${total}명 중 ${max}명이 돼요` : '';
       }
-      if (!ranges.length) { wrap.innerHTML = card('part empty', '겹치는 시간이 없어요', '기간을 넓혀<br>새 일정표를 만들어 주세요', '', ''); return; }
+      if (!ranges.length) { wrap.innerHTML = card('part empty', `겹치는 ${unit()}이 없어요`, '기간을 넓혀<br>새 일정표를 만들어 주세요', '', ''); return; }
       ranges.sort((a, b) => (b.b - b.a) - (a.b - a.a) || a.d - b.d || a.a - b.a);
-      const rng = r => `${hm(M.start_min + r.a*M.step)} ~ ${hm(M.start_min + (r.b+1)*M.step)}`;
       const top = ranges[0];
       const missing = list.filter(p => !p.bits[top.d*K + top.a]).map(p => esc(p.n));
-      const sub = dur((top.b - top.a + 1) * M.step) + (missing.length && total > 1 ? `, ${missing.join(', ')} 님 안 됨` : '');
+      const sub = [isDay() ? '' : dur((top.b - top.a + 1) * M.step), missing.length && total > 1 ? `${missing.join(', ')} 님 안 됨` : ''].filter(Boolean).join(', ');
       const rest = ranges.length > 1
-        ? '<ul>' + ranges.slice(1, 6).map(r => `<li><b>${esc(dayLabel(r.d))}&nbsp; ${rng(r)}</b><span>${dur((r.b - r.a + 1) * M.step)}</span></li>`).join('') + '</ul>'
+        ? '<ul>' + ranges.slice(1, 6).map(r => `<li><b>${cellLabel(r.d, r.a, r.b)}</b>${isDay() ? '' : `<span>${dur((r.b - r.a + 1) * M.step)}</span>`}</li>`).join('') + (isDay() && ranges.length > 6 ? `<li><span>외 ${ranges.length - 6}일</span></li>` : '') + '</ul>'
         : '';
-      wrap.innerHTML = card(full ? '' : 'part', label, `${esc(dayLabel(top.d))}&nbsp; ${rng(top)}`, sub, rest);
+      wrap.innerHTML = card(full ? '' : 'part', label, cellLabel(top.d, top.a, top.b), sub, rest);
       lastBestKey = '';
   }
 
@@ -795,22 +865,18 @@ const CONFIG = {
     renderAll();
   });
   function renderDetail(list) {
-    if (pickedCell < 0) { $('detail').textContent = list.length ? '칸을 누르면 그 시간에 누가 되는지 나와요.' : ''; return; }
+    if (pickedCell < 0) { $('detail').textContent = list.length ? (isDay() ? '날짜를 누르면 그날 누가 되는지 나와요.' : '칸을 누르면 그 시간에 누가 되는지 나와요.') : ''; return; }
     const d = Math.floor(pickedCell / K), k = pickedCell % K;
     const ok = list.filter(p => p.bits[pickedCell]).map(p => esc(p.n));
     const no = list.filter(p => !p.bits[pickedCell]).map(p => esc(p.n));
-    $('detail').innerHTML = `<b>${dayLabel(d)} ${hm(M.start_min + k*M.step)} ~ ${hm(M.start_min + (k+1)*M.step)}</b><br>되는 사람: ${ok.join(', ') || '없음'}${no.length ? `<br>안 되는 사람: ${no.join(', ')}` : ''}`;
+    $('detail').innerHTML = `<b>${cellLabel(d, k, k)}</b><br>되는 사람: ${ok.join(', ') || '없음'}${no.length ? `<br>안 되는 사람: ${no.join(', ')}` : ''}`;
   }
 
   // ---------- 시작 ----------
   if (store.mock) $('mock-bar').classList.remove('hidden');
   fillTimeSelect($('s-from'), 9*60);
   fillTimeSelect($('s-to'), 18*60);
-  const t0 = parseYMD(todayYMD);
-  // 기본 후보 기간: 이번 주 월~금(주말에 열면 다음 주 월~금)
-  const w0 = new Date(t0).getUTCDay();
-  const mon = t0 + (w0 === 6 ? 2 : w0 === 0 ? 1 : 1 - w0) * 864e5;
-  $('s-start').value = ymd(mon); $('s-end').value = ymd(mon + 4*864e5);
+  applyDefaults();
 
   function route() {
     curUrl = location.href;
