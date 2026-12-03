@@ -250,7 +250,7 @@ table.grid.cal td.on span,table.grid.cal td.all span,table.grid.cal td.on span.t
 
 <!-- 만들기 -->
 <div id="setup" class="hidden">
-  <div class="q"><h1 aria-label="어떤 회의 시간을 맞춰 볼까요?">어떤 <span class="flip" id="flip" aria-hidden="true">회의 시간을</span><br>맞춰 볼까요?</h1></div>
+  <div class="q"><h1 aria-label="회의 일정을 잡아 볼까요?"><span class="flip" id="flip" aria-hidden="true">회의 일정을</span><br>잡아 볼까요?</h1></div>
   <div class="field">
     <label for="s-title">일정 이름</label>
     <input class="txt" id="s-title" placeholder="일정 이름을 입력해 보세요" maxlength="60" autocomplete="off">
@@ -525,7 +525,7 @@ const CONFIG = {
     ev.preventDefault(); dp.focus += step * 864e5; dp.month = monthOf(dp.focus); renderDp(true);
   });
   // 제목 낱말 플립(동작 줄이기 설정이면 멈춤)
-  const FLIP = ['회의 시간을', '모임 날짜를', '약속 시간을', '스터디 시간을'];
+  const FLIP = ['회의 일정을', '점심 약속을', '모임 날짜를', '스터디 일정을'];
   const calm = matchMedia('(prefers-reduced-motion:reduce)');
   let flipN = 0;
   setInterval(() => {
