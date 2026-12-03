@@ -13,9 +13,10 @@ body{background:#F2F4F6;color:#191F28;font-family:"Pretendard Variable",Pretenda
 .brand i::after{content:"";position:absolute;left:9px;right:9px;bottom:9px;height:9px;border-radius:3px;background:#3182F6}
 h1{margin-top:56px;font-size:76px;line-height:1.14;font-weight:800;letter-spacing:-.045em}
 p{margin-top:28px;font-size:28px;color:#6B7684;font-weight:500;letter-spacing:-.02em}
-.grid{background:#fff;border-radius:28px;padding:28px;display:grid;grid-template-columns:repeat(5,64px);gap:6px}
+.grid{background:#fff;border-radius:28px;padding:28px;display:grid;grid-template-columns:repeat(7,46px);gap:6px}
 .grid b{font-size:18px;color:#8B95A1;text-align:center;font-weight:700;padding-bottom:6px}
-.grid span{height:30px;border-radius:7px;background:#F2F4F6}
+
+.grid span{height:40px;border-radius:7px;background:#F2F4F6}
 .grid span.a{background:#90C2FF}
 .grid span.y{background:#3182F6}
 </style>
@@ -23,15 +24,15 @@ p{margin-top:28px;font-size:28px;color:#6B7684;font-weight:500;letter-spacing:-.
 <body>
   <div class="left">
     <div class="brand"><i></i>WhenAll</div>
-    <h1>링크 하나로<br>회의 시간 맞추기</h1>
-    <p>각자 되는 시간을 칠하면 겹치는 시간이 바로 보여요</p>
+    <h1>링크 하나로<br>약속 잡기</h1>
+    <p>되는 날짜나 시간을 칠하면 겹치는 때가 바로 보여요</p>
   </div>
   <div class="grid" id="g"></div>
 <script>
-const days = ['월','화','수','목','금'];
+const days = ['일','월','화','수','목','금','토'];
 // 행 8개: a=내가 되는 시간, y=모두 되는 시간
 const rows = [
-  '.a...', '.a.a.', 'yyy.a', 'yyy.a', 'a.a..', 'a.a.a', '....a', '.a...'
+  '..a...a', 'a.a.a.y', '..yy.ay', '.ayy..a', 'a...a..', '.a..a.a'
 ];
 const g = document.getElementById('g');
 g.innerHTML = days.map(d => `<b>${d}</b>`).join('') +
