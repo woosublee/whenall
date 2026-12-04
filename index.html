@@ -95,11 +95,12 @@ select.box{text-align:center;text-align-last:center}
 .dp-days button{border:0;background:none;padding:0;font-size:15px;font-weight:600;font-variant-numeric:tabular-nums;border-radius:12px;color:var(--g900)}
 .dp-days button.past{color:var(--g400)}
 .dp-days button.today{color:var(--b500)}
+.dp-days button.off{color:var(--g300);cursor:default}
 .dp-days button.mid{background:var(--b50);border-radius:0}
 .dp-days button.mid.sun,.dp-days button.mid.first{border-radius:12px 0 0 12px}
 .dp-days button.mid.sat,.dp-days button.mid.last{border-radius:0 12px 12px 0}
 .dp-days button.edge{background:var(--b500);color:#fff}
-@media (hover:hover){.dp-nav button:hover,.dp-days button:not(.edge):not(.mid):hover{background:var(--g100)}}
+@media (hover:hover){.dp-nav button:hover,.dp-days button:not(.edge):not(.mid):not(.off):hover{background:var(--g100)}}
 @media (max-width:959px){body.dp-open{overflow:hidden}}
 
 /* 하단 버튼 */
@@ -460,6 +461,8 @@ const CONFIG = {
 
   // 날짜 고르기(기간): 시작일, 종료일을 차례로 누르면 닫힘
   const dp = { open: false, month: 0, a: 0, b: 0, focus: 0 };
+  const SPAN = 60; // 시작일~종료일 최대 60일(주말 포함)
+  const tooFar = t => dp.a && !dp.b && t >= dp.a + SPAN * 864e5;
   const monthOf = t => { const d = new Date(t); return Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), 1); };
   const addMonth = (t, n) => { const d = new Date(t); return Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + n, 1); };
   function dateText(t) {
@@ -475,13 +478,13 @@ const CONFIG = {
     const d = new Date(dp.month), y = d.getUTCFullYear(), m = d.getUTCMonth();
     const last = new Date(Date.UTC(y, m + 1, 0)).getUTCDate(), today = parseYMD(todayYMD);
     $('dp-title').textContent = `${y}년 ${m + 1}월`;
-    $('dp-msg').textContent = dp.a && !dp.b ? '종료일을 골라 주세요' : '시작일을 골라 주세요';
+    $('dp-msg').textContent = dp.a && !dp.b ? `종료일을 골라 주세요 (최대 ${SPAN}일)` : '시작일을 골라 주세요';
     if (monthOf(dp.focus) !== dp.month) dp.focus = dp.month;
     let h = '';
     for (let i = 1; i <= last; i++) {
-      const t = Date.UTC(y, m, i), w = new Date(t).getUTCDay(), edge = t === dp.a || t === dp.b;
-      const cls = [edge ? 'edge' : dp.b && t > dp.a && t < dp.b ? 'mid' : '', w === 0 ? 'sun' : w === 6 ? 'sat' : '', i === 1 ? 'first' : i === last ? 'last' : '', t === today ? 'today' : t < today ? 'past' : ''].filter(Boolean).join(' ');
-      h += `<button type="button" class="${cls}" data-t="${t}" tabindex="${t === dp.focus ? 0 : -1}" aria-pressed="${edge}" aria-label="${y}년 ${m + 1}월 ${i}일 ${DOW[w]}요일"${i === 1 ? ` style="grid-column-start:${w + 1}"` : ''}>${i}</button>`;
+      const t = Date.UTC(y, m, i), w = new Date(t).getUTCDay(), edge = t === dp.a || t === dp.b, off = tooFar(t);
+      const cls = [edge ? 'edge' : dp.b && t > dp.a && t < dp.b ? 'mid' : '', w === 0 ? 'sun' : w === 6 ? 'sat' : '', i === 1 ? 'first' : i === last ? 'last' : '', t === today ? 'today' : t < today ? 'past' : '', off ? 'off' : ''].filter(Boolean).join(' ');
+      h += `<button type="button" class="${cls}" data-t="${t}" tabindex="${t === dp.focus ? 0 : -1}" aria-pressed="${edge}"${off ? ' aria-disabled="true"' : ''} aria-label="${y}년 ${m + 1}월 ${i}일 ${DOW[w]}요일"${i === 1 ? ` style="grid-column-start:${w + 1}"` : ''}>${i}</button>`;
     }
     $('dp-days').innerHTML = h;
     if (focus) $('dp-days').querySelector('[tabindex="0"]').focus({ preventScroll: true });
@@ -510,6 +513,7 @@ const CONFIG = {
     const b = ev.target.closest('button'); if (!b) return;
     const t = +b.dataset.t; dp.focus = t;
     if (dp.b || t < dp.a) { dp.a = t; dp.b = 0; return renderDp(true); }
+    if (tooFar(t)) return renderDp(true);
     $('s-start').value = ymd(dp.a); $('s-end').value = ymd(t);
     touched.period = true; renderRange(); closeDp(true);
   });
@@ -550,6 +554,7 @@ const CONFIG = {
     if (!a || !b) return err.textContent = '시작일과 종료일을 골라 주세요.';
     const ta = parseYMD(a), tb = parseYMD(b);
     if (tb < ta) return err.textContent = '종료일을 시작일 이후로 골라 주세요.';
+    if (tb - ta >= SPAN * 864e5) return err.textContent = `기간은 ${SPAN}일까지만 고를 수 있어요.`;
     const days = [];
     for (let i = 0, t0 = ta; t0 <= tb; i++, t0 += 864e5) {
       const w = new Date(t0).getUTCDay();
@@ -557,7 +562,8 @@ const CONFIG = {
       days.push(i);
     }
     if (!days.length) return err.textContent = '주말을 빼면 남는 날이 없어요. 기간을 늘려 주세요.';
-    if (days.length > 31) return err.textContent = '후보 날짜는 31일까지만 고를 수 있어요.';
+    const maxDays = step === DAY ? SPAN : 31;
+    if (days.length > maxDays) return err.textContent = `후보 날짜는 ${maxDays}일까지만 고를 수 있어요.`;
     const s = step === DAY ? 0 : +$('s-from').value, e = step === DAY ? DAY : +$('s-to').value;
     if (e <= s) return err.textContent = '끝나는 시각을 시작 시각보다 늦게 골라 주세요.';
     if ((e - s) % step) return err.textContent = '1시간 칸으로 나누려면 정시로 맞춰 주세요.';
